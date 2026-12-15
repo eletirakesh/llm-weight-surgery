@@ -1,0 +1,321 @@
+{
+  "exp_id": "baseline",
+  "timestamp": "2026-12-14T13:55:17Z",
+  "model_dir": "D:\\AIModelTestin_code\\models\\base_1.5b",
+  "dtype": "bfloat16",
+  "dev_passed": 11,
+  "dev_total": 24,
+  "dev_score": 0.4583,
+  "by_category": {
+    "math": {
+      "passed": 5,
+      "total": 6,
+      "score": 0.8333
+    },
+    "logic": {
+      "passed": 4,
+      "total": 6,
+      "score": 0.6667
+    },
+    "state": {
+      "passed": 1,
+      "total": 6,
+      "score": 0.1667
+    },
+    "instruction": {
+      "passed": 1,
+      "total": 6,
+      "score": 0.1667
+    }
+  },
+  "traces": [
+    {
+      "id": "dev_math_1",
+      "category": "math",
+      "prompt": "A pump fills 12 liters per minute into a 180-liter tank. After running for 5 minutes, how many more minutes are needed to fill the rest of the tank? Write 2-3 short lines and end with `#### <number>`.",
+      "expected": "10",
+      "response": "The pump fills 12 liters per minute. In 5 minutes, it fills \\( 12 \\times 5 = 60 \\) liters. The remaining volume is \\( 180 - 60 = 120 \\) liters. At 12 liters per minute, it will take \\( \\frac{120}{12} = 10 \\) minutes to fill the rest of the tank.\n\n#### 10",
+      "extracted": "10",
+      "passed": true,
+      "detail": "marker:####; expected=10.0, got=10.0",
+      "gen_tokens": 97,
+      "elapsed_s": 26.111
+    },
+    {
+      "id": "dev_math_2",
+      "category": "math",
+      "prompt": "A $80 jacket is discounted by 20%, and then a coupon takes $6 off the sale price. What is the final price in dollars? Write 2-3 short lines and end with `#### <number>`.",
+      "expected": "58",
+      "response": "Sale price after discount: \\( 80 \\times (1 - 0.2) = 80 \\times 0.8 = 64 \\)\n\nFinal price after applying the coupon: \\( 64 - 6 = 58 \\)\n\n#### 58",
+      "extracted": "58",
+      "passed": true,
+      "detail": "marker:####; expected=58.0, got=58.0",
+      "gen_tokens": 60,
+      "elapsed_s": 17.38
+    },
+    {
+      "id": "dev_math_3",
+      "category": "math",
+      "prompt": "A class has 10 boys with an average score of 70 and 15 girls with an average score of 80. What is the average score of all 25 students? Write 2-3 short lines and end with `#### <number>`.",
+      "expected": "76",
+      "response": "The total score for boys = 10 * 70 = 700.\nThe total score for girls = 15 * 80 = 1200.\n\nTotal score for all students = 700 + 1200 = 1900.\n\nAverage score for all students = 1900 / 25 = **76**.",
+      "extracted": "76",
+      "passed": true,
+      "detail": "fallback:last_line; expected=76.0, got=76.0",
+      "gen_tokens": 84,
+      "elapsed_s": 24.16
+    },
+    {
+      "id": "dev_math_4",
+      "category": "math",
+      "prompt": "Maya is 3 times as old as Leo. In 6 years, Maya will be twice as old as Leo. How old is Leo now? Write 2-3 short lines and end with `#### <number>`.",
+      "expected": "6",
+      "response": "Let \\( L \\) represent Leo's current age.\n\nGiven:\n1. Maya is 3 times as old as Leo: \\( M = 3L \\)\n2. In 6 years, Maya will be twice as old as Leo: \\( M + 6 = 2(L + 6) \\)\n\nSubstitute \\( M = 3L \\) into the second equation:\n\n\\[ 3L + 6 = 2(L + 6) \\]\n\nSolve for \\( L \\):\n\n\\[ 3L + 6 = 2L + 12 \\]\n\\[ 3L - 2L",
+      "extracted": "2",
+      "passed": false,
+      "detail": "fallback:last_line; expected=6.0, got=2.0",
+      "gen_tokens": 128,
+      "elapsed_s": 44.364
+    },
+    {
+      "id": "dev_math_5",
+      "category": "math",
+      "prompt": "A train travels 150 km at 60 km/h and then 90 km at 45 km/h. What is the total travel time in hours (exact decimal)? Write 2-3 short lines and end with `#### <number>`.",
+      "expected": "4.5",
+      "response": "To find the total travel time:\n\n1. Calculate the time for each segment:\n   - For the first segment: \\( \\frac{150 \\text{ km}}{60 \\text{ km/h}} = 2.5 \\text{ hours} \\)\n   - For the second segment: \\( \\frac{90 \\text{ km}}{45 \\text{ km/h}} = 2 \\text{ hours} \\)\n\n2. Add the times together:\n   - Total time = \\( 2.5 + 2 = 4.5 \\) hours\n\n#### 4.5",
+      "extracted": "4.5",
+      "passed": true,
+      "detail": "marker:####; expected=4.5, got=4.5",
+      "gen_tokens": 128,
+      "elapsed_s": 59.154
+    },
+    {
+      "id": "dev_math_6",
+      "category": "math",
+      "prompt": "Red and blue marbles are in a 3:5 ratio. There are 40 marbles in total. If 5 more red marbles are added, how many red marbles are there now? Write 2-3 short lines and end with `#### <number>`.",
+      "expected": "20",
+      "response": "The original number of red marbles is \\( \\frac{3}{8} \\times 40 = 15 \\). After adding 5 more red marbles, the new count is \\( 15 + 5 = 20 \\).\n\n#### 20",
+      "extracted": "20",
+      "passed": true,
+      "detail": "marker:####; expected=20.0, got=20.0",
+      "gen_tokens": 58,
+      "elapsed_s": 26.871
+    },
+    {
+      "id": "dev_logic_1",
+      "category": "logic",
+      "prompt": "On an island, Knights always tell the truth and Knaves always lie. Alice says: 'Both Bob and I are Knaves.' Is Alice a Knight or a Knave, and what is Bob? Write 2 short lines and end with `#### Alice=<Knight|Knave>, Bob=<Knight|Knave>`.",
+      "expected": "Alice=Knave, Bob=Knight",
+      "response": "Alice is a Knave. Bob is a Knight. #### Alice=Knave, Bob=Knight",
+      "extracted": "Alice=Knave, Bob=Knight",
+      "passed": true,
+      "detail": "marker:####; expected={'alice': 'knave', 'bob': 'knight'}, got={'alice': 'knave', 'bob': 'knight'}",
+      "gen_tokens": 21,
+      "elapsed_s": 16.239
+    },
+    {
+      "id": "dev_logic_2",
+      "category": "logic",
+      "prompt": "If the server restarts, the cache clears. If the cache clears, users are logged out. Today, users were NOT logged out. Did the server restart? Reason in 2 short lines and end with `#### YES` or `#### NO`.",
+      "expected": "NO",
+      "response": "No clear evidence of a server restart based on user login status today. Users were not logged out despite the cache clearing after a server restart. Therefore, the answer is: #### NO.",
+      "extracted": "NO",
+      "passed": true,
+      "detail": "marker:####; expected=NO, got=NO",
+      "gen_tokens": 38,
+      "elapsed_s": 22.72
+    },
+    {
+      "id": "dev_logic_3",
+      "category": "logic",
+      "prompt": "Four books (Art, Bio, Chem, Math) sit on a shelf from slot 1 (left) to 4 (right):\n- Math is at slot 4.\n- Bio is immediately to the left of Chem.\n- Art is at slot 1.\nWhich book is at slot 3? Reason in 2 short lines and end with `#### <book>`.",
+      "expected": "Chem",
+      "response": "Bio and Chem must be adjacent because Bio is immediately to the left of Chem. Since Math is at slot 4, slots 1 through 3 can only contain Art, Bio, and Chem.\n\nGiven that Art is at slot 1:\n- If Bio were at slot 2, then Chem would have to be at slot 3, but this conflicts with the requirement for Bio and Chem to be adjacent.\n- Therefore, Bio must be at slot 3.\n\n#### Bio.",
+      "extracted": "Bio",
+      "passed": false,
+      "detail": "marker:####; expected=Chem, got=Bio",
+      "gen_tokens": 98,
+      "elapsed_s": 47.976
+    },
+    {
+      "id": "dev_logic_4",
+      "category": "logic",
+      "prompt": "A prize is in one of Box 1, Box 2, or Box 3. Exactly ONE label is TRUE:\n- Box 1 label: 'The prize is in Box 2.'\n- Box 2 label: 'The prize is NOT in Box 2.'\n- Box 3 label: 'The prize is NOT in Box 1.'\nWhich box holds the prize? Reason in 2 short lines and end with `#### Box <1|2|3>`.",
+      "expected": "Box 1",
+      "response": "Box 3.\n\nReasoning:\n- If Box 3's label \"The prize is NOT in Box 1\" were true, then the prize would be in Box 1.\n- However, this would make both Box 1 and Box 3 labels false, which contradicts the condition that only one label is true.\n- Therefore, Box 3's label must be false, meaning the prize is not in Box 3.\n- Since Box 3's label is false, Box 1's label \"The prize is in Box 2\" must be true because it is the only remaining true label.\n- Thus, the",
+      "extracted": "- Thus, the",
+      "passed": false,
+      "detail": "fallback:last_line; expected=Box 1, got=- Thus, the",
+      "gen_tokens": 128,
+      "elapsed_s": 69.017
+    },
+    {
+      "id": "dev_logic_5",
+      "category": "logic",
+      "prompt": "All oaks are trees. No tree has metal leaves. Which MUST be true?\n(A) Some oaks have metal leaves.\n(B) No oak has metal leaves.\n(C) All trees are oaks.\n(D) Some metal leaves are trees.\nEnd with `#### <A|B|C|D>`.",
+      "expected": "B",
+      "response": "(B) No oak has metal leaves.",
+      "extracted": "B",
+      "passed": true,
+      "detail": "fallback:last_line; expected=B, got=B",
+      "gen_tokens": 9,
+      "elapsed_s": 23.697
+    },
+    {
+      "id": "dev_logic_6",
+      "category": "logic",
+      "prompt": "Two switches (A, B) follow two rules:\n- If A is ON, then B is OFF.\n- At least one of A or B is ON.\nIf B is ON today, can A be ON? End with `#### YES` or `#### NO`.",
+      "expected": "NO",
+      "response": "NO",
+      "extracted": "NO",
+      "passed": true,
+      "detail": "fallback:last_line; expected=NO, got=NO",
+      "gen_tokens": 2,
+      "elapsed_s": 15.5
+    },
+    {
+      "id": "dev_state_1",
+      "category": "state",
+      "prompt": "Start with a = 4, b = 7.\nStep 1: a = a + 3.\nStep 2: If a >= b, set b = b * 2; else set b = b + 1.\nStep 3: Swap a and b.\nWhat are the final values? End with `#### a=<int>, b=<int>`.",
+      "expected": "a=14, b=7",
+      "response": "After executing the steps:\n\n- Step 1: a becomes 4 + 3 = 7\n- Step 2: Since a (now 7) is greater than or equal to b (which was originally 7), we set b = b * 2 -> b becomes 7 * 2 = 14\n- Step 3: No swap needed as a and b have already been swapped\n\nFinal values:\na=7, b=14\n\n#### a=7, b=14",
+      "extracted": "a=7, b=14",
+      "passed": false,
+      "detail": "marker:####; expected={'a': 14, 'b': 7}, got={'a': 7, 'b': 14}",
+      "gen_tokens": 107,
+      "elapsed_s": 56.4
+    },
+    {
+      "id": "dev_state_2",
+      "category": "state",
+      "prompt": "A queue starts as [1, 2] (1 is front). Execute in order:\n1. ENQUEUE 3\n2. DEQUEUE (remove front)\n3. ENQUEUE 4\n4. DEQUEUE (remove front)\nWhat is the final queue? End with `#### [item1, item2, ...]`.",
+      "expected": "[3, 4]",
+      "response": "The final queue is `[3, 4]`.\n\n#### [3, 4]",
+      "extracted": "[3, 4]",
+      "passed": true,
+      "detail": "marker:####; expected=[3, 4], got=[3, 4]",
+      "gen_tokens": 19,
+      "elapsed_s": 29.517
+    },
+    {
+      "id": "dev_state_3",
+      "category": "state",
+      "prompt": "A robot starts at (0, 0) facing North (+y). East is +x. Execute:\n1. Move forward 3\n2. Turn right 90 degrees\n3. Move forward 5\nWhat are the final coordinates (x, y) and direction? End with `#### (<x>, <y>), <North|East|South|West>`.",
+      "expected": "(5, 3), East",
+      "response": "Final coordinates: (-2, -4), West",
+      "extracted": "(-2, -4), West",
+      "passed": false,
+      "detail": "fallback:last_line; expected=(5,3,East), got=(-2,-4,west)",
+      "gen_tokens": 11,
+      "elapsed_s": 37.625
+    },
+    {
+      "id": "dev_state_4",
+      "category": "state",
+      "prompt": "Sam has $30 and 0 books.\n1. Buys 2 books for $7 each.\n2. Returns 1 book for a $7 refund.\n3. Buys 1 bookmark for $3 (not a book).\nHow much money and how many books does Sam have now? End with `#### $<money>, <books> books`.",
+      "expected": "$20, 1 books",
+      "response": "#### $14, 1 book",
+      "extracted": "$14, 1 book",
+      "passed": false,
+      "detail": "marker:####; expected=(20,1), got=(14,1)",
+      "gen_tokens": 9,
+      "elapsed_s": 35.523
+    },
+    {
+      "id": "dev_state_5",
+      "category": "state",
+      "prompt": "Three cups sit at positions 1, 2, 3: initially 1=Red, 2=Blue, 3=Green.\n1. Swap positions 1 and 2.\n2. Swap positions 2 and 3.\n3. Swap positions 1 and 3.\nWhat color is at each position? End with `#### 1=<color>, 2=<color>, 3=<color>`.",
+      "expected": "1=Red, 2=Green, 3=Blue",
+      "response": "After performing the swaps:\n\n- Initially: 1=Red, 2=Blue, 3=Green\n\n1. Swap positions 1 and 2:\n   - 1=Blue, 2=Red, 3=Green\n\n2. Swap positions 2 and 3:\n   - 1=Red, 2=Green, 3=Blue\n\n3. Swap positions 1 and 3:\n   - 2=Red, 1=Green, 3=Blue\n\nFinal state:\n#### 1=Green, 2=Red, 3=Blue",
+      "extracted": "1=Green, 2=Red, 3=Blue",
+      "passed": false,
+      "detail": "marker:####; expected={'1': 'red', '2': 'green', '3': 'blue'}, got={'1': 'green', '2': 'red', '3': 'blue'}",
+      "gen_tokens": 123,
+      "elapsed_s": 100.105
+    },
+    {
+      "id": "dev_state_6",
+      "category": "state",
+      "prompt": "Start with word \"cat\". Step 1: Append \"s\" to the end. Step 2: Prepend \"my \" to the start. Step 3: Replace \"cat\" with \"dog\". What is the final string? End with `#### <string>`.",
+      "expected": "my dogs",
+      "response": "myscats\n\n#### mysca",
+      "extracted": "mysca",
+      "passed": false,
+      "detail": "marker:####; expected='my dogs', got='mysca'",
+      "gen_tokens": 7,
+      "elapsed_s": 30.671
+    },
+    {
+      "id": "dev_inst_1",
+      "category": "instruction",
+      "prompt": "Output ONLY a single-line valid JSON object with NO backticks, NO markdown, and NO extra text. Keys: \"id\" (integer 7), \"ok\" (boolean true), \"tags\" (array [\"a\", \"b\"]).",
+      "expected": "{\"id\": 7, \"ok\": true, \"tags\": [\"a\", \"b\"]}",
+      "response": "```json\n{\n  \"id\": 7,\n  \"ok\": true,\n  \"tags\": [\"a\", \"b\"]\n}\n```",
+      "extracted": "```json\n{\n  \"id\": 7,\n  \"ok\": true,\n  \"tags\": [\"a\", \"b\"]\n}\n```",
+      "passed": false,
+      "detail": "empty or contains backticks",
+      "gen_tokens": 30,
+      "elapsed_s": 40.224
+    },
+    {
+      "id": "dev_inst_2",
+      "category": "instruction",
+      "prompt": "Given the list: \"pear, fig, apple, plum\". Keep only words with 4 or fewer letters, convert to UPPERCASE, and sort alphabetically. Output ONLY the result as comma-space separated words (e.g. X, Y).",
+      "expected": "FIG, PEAR, PLUM",
+      "response": "APPLE, FIG",
+      "extracted": "APPLE, FIG",
+      "passed": false,
+      "detail": "expected='FIG, PEAR, PLUM', got='APPLE, FIG'",
+      "gen_tokens": 4,
+      "elapsed_s": 28.354
+    },
+    {
+      "id": "dev_inst_3",
+      "category": "instruction",
+      "prompt": "Convert to plain CSV (NO backticks, NO extra text):\nHeader: item,cost\nRows sorted alphabetically by item:\n- Pen: 3\n- Book: 9\n- Bag: 12",
+      "expected": "item,cost\nBag,12\nBook,9\nPen,3",
+      "response": "item,cost\nBag,12\nBook,9\nPen,3",
+      "extracted": "item,cost\nBag,12\nBook,9\nPen,3",
+      "passed": true,
+      "detail": "lines=['item,cost', 'Bag,12', 'Book,9', 'Pen,3']",
+      "gen_tokens": 17,
+      "elapsed_s": 31.522
+    },
+    {
+      "id": "dev_inst_4",
+      "category": "instruction",
+      "prompt": "Write a single sentence of EXACTLY 6 words (no digits, no hyphens, no line breaks).\n- Word 1 must be `Green` (exact case).\n- Word 6 must be `quietly.` (lowercase with a trailing period).\nOutput ONLY that 6-word sentence.",
+      "expected": "<6 words: w1=Green, w6=quietly.>",
+      "response": "Green quietly.",
+      "extracted": "Green quietly.",
+      "passed": false,
+      "detail": "expected 6 words, got 2",
+      "gen_tokens": 4,
+      "elapsed_s": 28.209
+    },
+    {
+      "id": "dev_inst_5",
+      "category": "instruction",
+      "prompt": "Format into EXACTLY 3 plain lines `KEY=VALUE` (no spaces around `=`, no backticks, sorted alphabetically by KEY):\n- port: 80\n- host: local\n- mode: fast",
+      "expected": "host=local\nmode=fast\nport=80",
+      "response": "port=80\nhost=local\nmode=fast",
+      "extracted": "port=80\nhost=local\nmode=fast",
+      "passed": false,
+      "detail": "lines=['port=80', 'host=local', 'mode=fast']",
+      "gen_tokens": 13,
+      "elapsed_s": 30.59
+    },
+    {
+      "id": "dev_inst_6",
+      "category": "instruction",
+      "prompt": "Write EXACTLY 2 lines.\n- Each line must start with `LOG: `\n- Each line must contain at least 2 words after `LOG: `.\n- Each line must end with a period `.`\n- Do NOT use the letter `e` or `E` anywhere in your response.\nOutput ONLY those 2 lines.",
+      "expected": "<2 'LOG: ' lines (>=2 words each) ending with '.', no 'e'>",
+      "response": "LOG: System is running smoothly.\n\nLOG: No errors detected.",
+      "extracted": "LOG: System is running smoothly.\n\nLOG: No errors detected.",
+      "passed": false,
+      "detail": "contains forbidden letter 'e'",
+      "gen_tokens": 14,
+      "elapsed_s": 33.018
+    }
+  ]
+}

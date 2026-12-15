@@ -1,0 +1,17 @@
+# Python / virtual environment
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Large model weights & checkpoints
+models/
+best_ckpt/
+**/best_ckpt/
+*.safetensors
+.cache/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

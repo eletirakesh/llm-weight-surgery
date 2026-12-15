@@ -1,0 +1,280 @@
+{
+  "track": "A_DeltaFlow",
+  "model_dir": "models\\base",
+  "ablate_erasure": false,
+  "steps_completed": 400,
+  "trainable_params": 5570352,
+  "final_train_loss": 0.5742,
+  "val_report": {
+    "split": "val",
+    "passed": 0,
+    "total": 72,
+    "accuracy": 0.0,
+    "multiplier_over_base": null,
+    "horizon_multiplier_over_base": null,
+    "auc_multiplier_over_base": null,
+    "by_category": {
+      "deep_state": {
+        "passed": 0,
+        "total": 20,
+        "accuracy": 0.0,
+        "by_depth": {
+          "2": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "3": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "16": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "20": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      },
+      "symbolic_logic": {
+        "passed": 0,
+        "total": 17,
+        "accuracy": 0.0,
+        "by_depth": {
+          "2": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "3": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "15": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      },
+      "arc_rule_induction": {
+        "passed": 0,
+        "total": 18,
+        "accuracy": 0.0,
+        "by_depth": {
+          "1": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "2": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "3": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "4": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "6": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      },
+      "algo_trace": {
+        "passed": 0,
+        "total": 17,
+        "accuracy": 0.0,
+        "by_depth": {
+          "2": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "4": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "16": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "20": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      }
+    },
+    "accuracy_vs_depth": {
+      "1": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "2": {
+        "passed": 0,
+        "total": 12,
+        "accuracy": 0.0
+      },
+      "3": {
+        "passed": 0,
+        "total": 9,
+        "accuracy": 0.0
+      },
+      "4": {
+        "passed": 0,
+        "total": 6,
+        "accuracy": 0.0
+      },
+      "5": {
+        "passed": 0,
+        "total": 9,
+        "accuracy": 0.0
+      },
+      "6": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "8": {
+        "passed": 0,
+        "total": 9,
+        "accuracy": 0.0
+      },
+      "12": {
+        "passed": 0,
+        "total": 9,
+        "accuracy": 0.0
+      },
+      "15": {
+        "passed": 0,
+        "total": 2,
+        "accuracy": 0.0
+      },
+      "16": {
+        "passed": 0,
+        "total": 6,
+        "accuracy": 0.0
+      },
+      "20": {
+        "passed": 0,
+        "total": 4,
+        "accuracy": 0.0
+      }
+    },
+    "max_reliable_depth": 0,
+    "contiguous_reliable_depth": 0,
+    "depth_auc": 0.0,
+    "normalized_depth_auc": 0.0,
+    "deep_state_algo_d8plus": {
+      "passed": 0,
+      "total": 22,
+      "accuracy": 0.0
+    }
+  },
+  "ppl_retention": {
+    "ppl": 20.520509,
+    "baseline_ppl": 20.321109,
+    "ppl_ratio": 1.009812,
+    "ppl_degradation_pct": 0.9812,
+    "ppl_pass": true,
+    "ppl_max_allowed": 21.337164
+  },
+  "vram": {
+    "limit_gb": 3.6,
+    "allocated_gb": 0.9784517288208008,
+    "reserved_gb": 1.857421875,
+    "peak_allocated_gb": 1.7925615310668945,
+    "peak_reserved_gb": 1.857421875,
+    "nvidia_smi_used_gb": 2.15234375,
+    "nvidia_smi_free_gb": 1.7197265625,
+    "nvidia_smi_total_gb": 4.0
+  },
+  "ram": {
+    "limit_gb": 8.0,
+    "rss_gb": 1.9159698486328125,
+    "peak_rss_gb": 1.9160079956054688,
+    "system_available_gb": 5.834083557128906
+  },
+  "max_temp_c": 59.0,
+  "elapsed_minutes": 5.819
+}

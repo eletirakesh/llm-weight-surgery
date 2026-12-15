@@ -1,0 +1,839 @@
+{
+  "track": "D_ThermoDiff",
+  "model_dir": "models\\base",
+  "elapsed_s": 314.86,
+  "steps_completed": 400,
+  "anneal_steps": 200,
+  "mean_mdlm_loss": 2.4667,
+  "mean_replay_loss": 0.5843,
+  "peak_vram_gb": 1.5469,
+  "peak_nvidia_smi_used_gb": 1.8652,
+  "max_temp_c": 66.0,
+  "cooldown_events": 0,
+  "ppl_active": 3.038302,
+  "ppl_adapter_off": 20.321109,
+  "ppl": 3.038302,
+  "baseline_ppl": 20.321109,
+  "ppl_ratio": 0.149515,
+  "ppl_degradation_pct": -85.0485,
+  "ppl_pass": true,
+  "ppl_max_allowed": 21.337164,
+  "val_s1_target": {
+    "split": "val",
+    "passed": 2,
+    "total": 35,
+    "accuracy": 0.0571,
+    "multiplier_over_base": null,
+    "horizon_multiplier_over_base": null,
+    "auc_multiplier_over_base": null,
+    "by_category": {
+      "deep_state": {
+        "passed": 0,
+        "total": 0,
+        "accuracy": 0.0,
+        "by_depth": {},
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      },
+      "symbolic_logic": {
+        "passed": 2,
+        "total": 17,
+        "accuracy": 0.1176,
+        "by_depth": {
+          "2": {
+            "passed": 1,
+            "total": 3,
+            "accuracy": 0.3333
+          },
+          "3": {
+            "passed": 1,
+            "total": 3,
+            "accuracy": 0.3333
+          },
+          "5": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "15": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.6666,
+        "normalized_depth_auc": 0.0513
+      },
+      "arc_rule_induction": {
+        "passed": 0,
+        "total": 18,
+        "accuracy": 0.0,
+        "by_depth": {
+          "1": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "2": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "3": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "4": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "6": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      },
+      "algo_trace": {
+        "passed": 0,
+        "total": 0,
+        "accuracy": 0.0,
+        "by_depth": {},
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      }
+    },
+    "accuracy_vs_depth": {
+      "1": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "2": {
+        "passed": 1,
+        "total": 6,
+        "accuracy": 0.1667
+      },
+      "3": {
+        "passed": 1,
+        "total": 6,
+        "accuracy": 0.1667
+      },
+      "4": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "5": {
+        "passed": 0,
+        "total": 6,
+        "accuracy": 0.0
+      },
+      "6": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "8": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "12": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "15": {
+        "passed": 0,
+        "total": 2,
+        "accuracy": 0.0
+      }
+    },
+    "max_reliable_depth": 0,
+    "contiguous_reliable_depth": 0,
+    "depth_auc": 0.3334,
+    "normalized_depth_auc": 0.0238
+  },
+  "val_s12_all": {
+    "split": "val",
+    "passed": 1,
+    "total": 72,
+    "accuracy": 0.0139,
+    "multiplier_over_base": null,
+    "horizon_multiplier_over_base": null,
+    "auc_multiplier_over_base": null,
+    "by_category": {
+      "deep_state": {
+        "passed": 0,
+        "total": 20,
+        "accuracy": 0.0,
+        "by_depth": {
+          "2": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "3": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "16": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "20": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      },
+      "symbolic_logic": {
+        "passed": 1,
+        "total": 17,
+        "accuracy": 0.0588,
+        "by_depth": {
+          "2": {
+            "passed": 1,
+            "total": 3,
+            "accuracy": 0.3333
+          },
+          "3": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "15": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.1666,
+        "normalized_depth_auc": 0.0128
+      },
+      "arc_rule_induction": {
+        "passed": 0,
+        "total": 18,
+        "accuracy": 0.0,
+        "by_depth": {
+          "1": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "2": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "3": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "4": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "6": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      },
+      "algo_trace": {
+        "passed": 0,
+        "total": 17,
+        "accuracy": 0.0,
+        "by_depth": {
+          "2": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "4": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "16": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "20": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      }
+    },
+    "accuracy_vs_depth": {
+      "1": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "2": {
+        "passed": 1,
+        "total": 12,
+        "accuracy": 0.0833
+      },
+      "3": {
+        "passed": 0,
+        "total": 9,
+        "accuracy": 0.0
+      },
+      "4": {
+        "passed": 0,
+        "total": 6,
+        "accuracy": 0.0
+      },
+      "5": {
+        "passed": 0,
+        "total": 9,
+        "accuracy": 0.0
+      },
+      "6": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "8": {
+        "passed": 0,
+        "total": 9,
+        "accuracy": 0.0
+      },
+      "12": {
+        "passed": 0,
+        "total": 9,
+        "accuracy": 0.0
+      },
+      "15": {
+        "passed": 0,
+        "total": 2,
+        "accuracy": 0.0
+      },
+      "16": {
+        "passed": 0,
+        "total": 6,
+        "accuracy": 0.0
+      },
+      "20": {
+        "passed": 0,
+        "total": 4,
+        "accuracy": 0.0
+      }
+    },
+    "max_reliable_depth": 0,
+    "contiguous_reliable_depth": 0,
+    "depth_auc": 0.0833,
+    "normalized_depth_auc": 0.0044
+  },
+  "val_s12_target_accuracy": 0.0286,
+  "val_ablate_future_target": {
+    "split": "val",
+    "passed": 1,
+    "total": 35,
+    "accuracy": 0.0286,
+    "multiplier_over_base": null,
+    "horizon_multiplier_over_base": null,
+    "auc_multiplier_over_base": null,
+    "by_category": {
+      "deep_state": {
+        "passed": 0,
+        "total": 0,
+        "accuracy": 0.0,
+        "by_depth": {},
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      },
+      "symbolic_logic": {
+        "passed": 1,
+        "total": 17,
+        "accuracy": 0.0588,
+        "by_depth": {
+          "2": {
+            "passed": 1,
+            "total": 3,
+            "accuracy": 0.3333
+          },
+          "3": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "15": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.1666,
+        "normalized_depth_auc": 0.0128
+      },
+      "arc_rule_induction": {
+        "passed": 0,
+        "total": 18,
+        "accuracy": 0.0,
+        "by_depth": {
+          "1": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "2": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "3": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "4": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "6": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      },
+      "algo_trace": {
+        "passed": 0,
+        "total": 0,
+        "accuracy": 0.0,
+        "by_depth": {},
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      }
+    },
+    "accuracy_vs_depth": {
+      "1": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "2": {
+        "passed": 1,
+        "total": 6,
+        "accuracy": 0.1667
+      },
+      "3": {
+        "passed": 0,
+        "total": 6,
+        "accuracy": 0.0
+      },
+      "4": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "5": {
+        "passed": 0,
+        "total": 6,
+        "accuracy": 0.0
+      },
+      "6": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "8": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "12": {
+        "passed": 0,
+        "total": 3,
+        "accuracy": 0.0
+      },
+      "15": {
+        "passed": 0,
+        "total": 2,
+        "accuracy": 0.0
+      }
+    },
+    "max_reliable_depth": 0,
+    "contiguous_reliable_depth": 0,
+    "depth_auc": 0.1667,
+    "normalized_depth_auc": 0.0119
+  },
+  "ood_s12_all": {
+    "split": "ood",
+    "passed": 1,
+    "total": 72,
+    "accuracy": 0.0139,
+    "multiplier_over_base": null,
+    "horizon_multiplier_over_base": null,
+    "auc_multiplier_over_base": null,
+    "by_category": {
+      "deep_state": {
+        "passed": 0,
+        "total": 20,
+        "accuracy": 0.0,
+        "by_depth": {
+          "2": {
+            "passed": 0,
+            "total": 1,
+            "accuracy": 0.0
+          },
+          "3": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "16": {
+            "passed": 0,
+            "total": 4,
+            "accuracy": 0.0
+          },
+          "20": {
+            "passed": 0,
+            "total": 4,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      },
+      "symbolic_logic": {
+        "passed": 1,
+        "total": 17,
+        "accuracy": 0.0588,
+        "by_depth": {
+          "2": {
+            "passed": 1,
+            "total": 1,
+            "accuracy": 1.0
+          },
+          "3": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 4,
+            "accuracy": 0.0
+          },
+          "15": {
+            "passed": 0,
+            "total": 4,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 2,
+        "contiguous_reliable_depth": 2,
+        "depth_auc": 0.5,
+        "normalized_depth_auc": 0.0385
+      },
+      "arc_rule_induction": {
+        "passed": 0,
+        "total": 17,
+        "accuracy": 0.0,
+        "by_depth": {
+          "1": {
+            "passed": 0,
+            "total": 1,
+            "accuracy": 0.0
+          },
+          "2": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          },
+          "3": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "4": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 4,
+            "accuracy": 0.0
+          },
+          "6": {
+            "passed": 0,
+            "total": 4,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      },
+      "algo_trace": {
+        "passed": 0,
+        "total": 18,
+        "accuracy": 0.0,
+        "by_depth": {
+          "2": {
+            "passed": 0,
+            "total": 1,
+            "accuracy": 0.0
+          },
+          "4": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 4,
+            "accuracy": 0.0
+          },
+          "16": {
+            "passed": 0,
+            "total": 4,
+            "accuracy": 0.0
+          },
+          "20": {
+            "passed": 0,
+            "total": 4,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      }
+    },
+    "accuracy_vs_depth": {
+      "1": {
+        "passed": 0,
+        "total": 1,
+        "accuracy": 0.0
+      },
+      "2": {
+        "passed": 1,
+        "total": 5,
+        "accuracy": 0.2
+      },
+      "3": {
+        "passed": 0,
+        "total": 7,
+        "accuracy": 0.0
+      },
+      "4": {
+        "passed": 0,
+        "total": 5,
+        "accuracy": 0.0
+      },
+      "5": {
+        "passed": 0,
+        "total": 10,
+        "accuracy": 0.0
+      },
+      "6": {
+        "passed": 0,
+        "total": 4,
+        "accuracy": 0.0
+      },
+      "8": {
+        "passed": 0,
+        "total": 9,
+        "accuracy": 0.0
+      },
+      "12": {
+        "passed": 0,
+        "total": 11,
+        "accuracy": 0.0
+      },
+      "15": {
+        "passed": 0,
+        "total": 4,
+        "accuracy": 0.0
+      },
+      "16": {
+        "passed": 0,
+        "total": 8,
+        "accuracy": 0.0
+      },
+      "20": {
+        "passed": 0,
+        "total": 8,
+        "accuracy": 0.0
+      }
+    },
+    "max_reliable_depth": 0,
+    "contiguous_reliable_depth": 0,
+    "depth_auc": 0.2,
+    "normalized_depth_auc": 0.0105
+  },
+  "ablation_delta_pts": 0.0,
+  "s12_over_s1_ratio": 0.501,
+  "verdict": "KILL",
+  "verdict_reasons": [
+    "S=12/S=1 ratio=0.50x < 3.0x",
+    "S=12 vs future-masked edge=+0.0 pts <= 0"
+  ]
+}

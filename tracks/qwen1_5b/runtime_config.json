@@ -1,0 +1,125 @@
+{
+  "active_model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "eval_dtype": "bfloat16",
+  "baseline": {
+    "model_dir": "D:\\AIModelTestin_code\\models\\base_1.5b",
+    "dtype": "bfloat16",
+    "ppl": 13.034295,
+    "stage1_passed": 3,
+    "stage1_total": 8,
+    "dev_score": 0.4583,
+    "dev_passed": 11,
+    "dev_total": 24,
+    "dev_by_category": {
+      "math": {
+        "passed": 5,
+        "total": 6,
+        "score": 0.8333
+      },
+      "logic": {
+        "passed": 4,
+        "total": 6,
+        "score": 0.6667
+      },
+      "state": {
+        "passed": 1,
+        "total": 6,
+        "score": 0.1667
+      },
+      "instruction": {
+        "passed": 1,
+        "total": 6,
+        "score": 0.1667
+      }
+    },
+    "val_score": 0.375,
+    "val_passed": 6,
+    "val_total": 16,
+    "val_by_category": {
+      "math": {
+        "passed": 1,
+        "total": 4,
+        "score": 0.25
+      },
+      "logic": {
+        "passed": 4,
+        "total": 4,
+        "score": 1.0
+      },
+      "state": {
+        "passed": 0,
+        "total": 4,
+        "score": 0.0
+      },
+      "instruction": {
+        "passed": 1,
+        "total": 4,
+        "score": 0.25
+      }
+    },
+    "elapsed_s": 88.21,
+    "peak_rss_mb": 3782.56,
+    "timestamp": "2026-12-14T17:17:58Z"
+  },
+  "best": {
+    "model_dir": "D:\\AIModelTestin_code\\tracks\\qwen1_5b\\best_ckpt",
+    "dtype": "bfloat16",
+    "ppl": 13.080819,
+    "stage1_passed": 5,
+    "stage1_total": 8,
+    "dev_score": 0.5417,
+    "dev_passed": 13,
+    "dev_total": 24,
+    "dev_by_category": {
+      "math": {
+        "passed": 4,
+        "total": 6,
+        "score": 0.6667
+      },
+      "logic": {
+        "passed": 5,
+        "total": 6,
+        "score": 0.8333
+      },
+      "state": {
+        "passed": 2,
+        "total": 6,
+        "score": 0.3333
+      },
+      "instruction": {
+        "passed": 2,
+        "total": 6,
+        "score": 0.3333
+      }
+    },
+    "val_score": 0.5,
+    "val_passed": 8,
+    "val_total": 16,
+    "val_by_category": {
+      "math": {
+        "passed": 2,
+        "total": 4,
+        "score": 0.5
+      },
+      "logic": {
+        "passed": 4,
+        "total": 4,
+        "score": 1.0
+      },
+      "state": {
+        "passed": 0,
+        "total": 4,
+        "score": 0.0
+      },
+      "instruction": {
+        "passed": 2,
+        "total": 4,
+        "score": 0.5
+      }
+    },
+    "elapsed_s": 104.147,
+    "peak_rss_mb": 3782.77,
+    "timestamp": "2026-12-14T18:31:53Z",
+    "exp_id": "exp18_1p5b_vocab_manifold_l20_25_sharp_base"
+  }
+}

@@ -1,0 +1,755 @@
+{
+  "track": "Track C (VeriSynth-NS)",
+  "model_dir": "models\\base",
+  "dtype": "bfloat16",
+  "device": "cuda",
+  "optimizer": "adamw",
+  "offload_adam": false,
+  "target_layers": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "trainable_params": 4399104,
+  "steps_requested": 250,
+  "steps_completed": 94,
+  "elapsed_s": 1755.375,
+  "vram": {
+    "limit_gb": 3.6,
+    "allocated_gb": 0.9689006805419922,
+    "reserved_gb": 1.392578125,
+    "peak_allocated_gb": 1.3338603973388672,
+    "peak_reserved_gb": 1.392578125,
+    "nvidia_smi_used_gb": 1.6787109375,
+    "nvidia_smi_free_gb": 2.193359375,
+    "nvidia_smi_total_gb": 4.0
+  },
+  "ram": {
+    "limit_gb": 8.0,
+    "rss_gb": 1.7847671508789062,
+    "peak_rss_gb": 2.3462181091308594,
+    "system_available_gb": 6.288433074951172
+  },
+  "thermal": {
+    "last_temp_c": 55.0,
+    "cooldown_events": 0,
+    "total_cooldown_s": 0.0
+  },
+  "consolidation": {
+    "ablate_no_nullspace": false,
+    "merged_modules": 84,
+    "total_delta_frob": 1.403657,
+    "max_ortho_residual": 8.264772759503103e-07,
+    "mean_k": 112.1,
+    "max_k": 128,
+    "mean_captured_energy": 0.8296,
+    "mean_A_norm_retained": 0.94
+  },
+  "eval": {
+    "ppl": 20.293045,
+    "ppl_retention": {
+      "ppl": 20.293045,
+      "baseline_ppl": 20.321109,
+      "ppl_ratio": 0.998619,
+      "ppl_degradation_pct": -0.1381,
+      "ppl_pass": true,
+      "ppl_max_allowed": 21.337164
+    },
+    "splits": {
+      "val": {
+        "split": "val",
+        "passed": 1,
+        "total": 72,
+        "accuracy": 0.0139,
+        "multiplier_over_base": null,
+        "horizon_multiplier_over_base": null,
+        "auc_multiplier_over_base": null,
+        "by_category": {
+          "deep_state": {
+            "passed": 0,
+            "total": 20,
+            "accuracy": 0.0,
+            "by_depth": {
+              "2": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "3": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "5": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "8": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "12": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "16": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "20": {
+                "passed": 0,
+                "total": 2,
+                "accuracy": 0.0
+              }
+            },
+            "max_reliable_depth": 0,
+            "contiguous_reliable_depth": 0,
+            "depth_auc": 0.0,
+            "normalized_depth_auc": 0.0
+          },
+          "symbolic_logic": {
+            "passed": 1,
+            "total": 17,
+            "accuracy": 0.0588,
+            "by_depth": {
+              "2": {
+                "passed": 1,
+                "total": 3,
+                "accuracy": 0.3333
+              },
+              "3": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "5": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "8": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "12": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "15": {
+                "passed": 0,
+                "total": 2,
+                "accuracy": 0.0
+              }
+            },
+            "max_reliable_depth": 0,
+            "contiguous_reliable_depth": 0,
+            "depth_auc": 0.1666,
+            "normalized_depth_auc": 0.0128
+          },
+          "arc_rule_induction": {
+            "passed": 0,
+            "total": 18,
+            "accuracy": 0.0,
+            "by_depth": {
+              "1": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "2": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "3": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "4": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "5": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "6": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              }
+            },
+            "max_reliable_depth": 0,
+            "contiguous_reliable_depth": 0,
+            "depth_auc": 0.0,
+            "normalized_depth_auc": 0.0
+          },
+          "algo_trace": {
+            "passed": 0,
+            "total": 17,
+            "accuracy": 0.0,
+            "by_depth": {
+              "2": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "4": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "8": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "12": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "16": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "20": {
+                "passed": 0,
+                "total": 2,
+                "accuracy": 0.0
+              }
+            },
+            "max_reliable_depth": 0,
+            "contiguous_reliable_depth": 0,
+            "depth_auc": 0.0,
+            "normalized_depth_auc": 0.0
+          }
+        },
+        "accuracy_vs_depth": {
+          "1": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "2": {
+            "passed": 1,
+            "total": 12,
+            "accuracy": 0.0833
+          },
+          "3": {
+            "passed": 0,
+            "total": 9,
+            "accuracy": 0.0
+          },
+          "4": {
+            "passed": 0,
+            "total": 6,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 9,
+            "accuracy": 0.0
+          },
+          "6": {
+            "passed": 0,
+            "total": 3,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 9,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 9,
+            "accuracy": 0.0
+          },
+          "15": {
+            "passed": 0,
+            "total": 2,
+            "accuracy": 0.0
+          },
+          "16": {
+            "passed": 0,
+            "total": 6,
+            "accuracy": 0.0
+          },
+          "20": {
+            "passed": 0,
+            "total": 4,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0833,
+        "normalized_depth_auc": 0.0044
+      },
+      "ood": {
+        "split": "ood",
+        "passed": 0,
+        "total": 72,
+        "accuracy": 0.0,
+        "multiplier_over_base": null,
+        "horizon_multiplier_over_base": null,
+        "auc_multiplier_over_base": null,
+        "by_category": {
+          "deep_state": {
+            "passed": 0,
+            "total": 20,
+            "accuracy": 0.0,
+            "by_depth": {
+              "2": {
+                "passed": 0,
+                "total": 1,
+                "accuracy": 0.0
+              },
+              "3": {
+                "passed": 0,
+                "total": 2,
+                "accuracy": 0.0
+              },
+              "5": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "8": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "12": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "16": {
+                "passed": 0,
+                "total": 4,
+                "accuracy": 0.0
+              },
+              "20": {
+                "passed": 0,
+                "total": 4,
+                "accuracy": 0.0
+              }
+            },
+            "max_reliable_depth": 0,
+            "contiguous_reliable_depth": 0,
+            "depth_auc": 0.0,
+            "normalized_depth_auc": 0.0
+          },
+          "symbolic_logic": {
+            "passed": 0,
+            "total": 17,
+            "accuracy": 0.0,
+            "by_depth": {
+              "2": {
+                "passed": 0,
+                "total": 1,
+                "accuracy": 0.0
+              },
+              "3": {
+                "passed": 0,
+                "total": 2,
+                "accuracy": 0.0
+              },
+              "5": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "8": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "12": {
+                "passed": 0,
+                "total": 4,
+                "accuracy": 0.0
+              },
+              "15": {
+                "passed": 0,
+                "total": 4,
+                "accuracy": 0.0
+              }
+            },
+            "max_reliable_depth": 0,
+            "contiguous_reliable_depth": 0,
+            "depth_auc": 0.0,
+            "normalized_depth_auc": 0.0
+          },
+          "arc_rule_induction": {
+            "passed": 0,
+            "total": 17,
+            "accuracy": 0.0,
+            "by_depth": {
+              "1": {
+                "passed": 0,
+                "total": 1,
+                "accuracy": 0.0
+              },
+              "2": {
+                "passed": 0,
+                "total": 2,
+                "accuracy": 0.0
+              },
+              "3": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "4": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "5": {
+                "passed": 0,
+                "total": 4,
+                "accuracy": 0.0
+              },
+              "6": {
+                "passed": 0,
+                "total": 4,
+                "accuracy": 0.0
+              }
+            },
+            "max_reliable_depth": 0,
+            "contiguous_reliable_depth": 0,
+            "depth_auc": 0.0,
+            "normalized_depth_auc": 0.0
+          },
+          "algo_trace": {
+            "passed": 0,
+            "total": 18,
+            "accuracy": 0.0,
+            "by_depth": {
+              "2": {
+                "passed": 0,
+                "total": 1,
+                "accuracy": 0.0
+              },
+              "4": {
+                "passed": 0,
+                "total": 2,
+                "accuracy": 0.0
+              },
+              "8": {
+                "passed": 0,
+                "total": 3,
+                "accuracy": 0.0
+              },
+              "12": {
+                "passed": 0,
+                "total": 4,
+                "accuracy": 0.0
+              },
+              "16": {
+                "passed": 0,
+                "total": 4,
+                "accuracy": 0.0
+              },
+              "20": {
+                "passed": 0,
+                "total": 4,
+                "accuracy": 0.0
+              }
+            },
+            "max_reliable_depth": 0,
+            "contiguous_reliable_depth": 0,
+            "depth_auc": 0.0,
+            "normalized_depth_auc": 0.0
+          }
+        },
+        "accuracy_vs_depth": {
+          "1": {
+            "passed": 0,
+            "total": 1,
+            "accuracy": 0.0
+          },
+          "2": {
+            "passed": 0,
+            "total": 5,
+            "accuracy": 0.0
+          },
+          "3": {
+            "passed": 0,
+            "total": 7,
+            "accuracy": 0.0
+          },
+          "4": {
+            "passed": 0,
+            "total": 5,
+            "accuracy": 0.0
+          },
+          "5": {
+            "passed": 0,
+            "total": 10,
+            "accuracy": 0.0
+          },
+          "6": {
+            "passed": 0,
+            "total": 4,
+            "accuracy": 0.0
+          },
+          "8": {
+            "passed": 0,
+            "total": 9,
+            "accuracy": 0.0
+          },
+          "12": {
+            "passed": 0,
+            "total": 11,
+            "accuracy": 0.0
+          },
+          "15": {
+            "passed": 0,
+            "total": 4,
+            "accuracy": 0.0
+          },
+          "16": {
+            "passed": 0,
+            "total": 8,
+            "accuracy": 0.0
+          },
+          "20": {
+            "passed": 0,
+            "total": 8,
+            "accuracy": 0.0
+          }
+        },
+        "max_reliable_depth": 0,
+        "contiguous_reliable_depth": 0,
+        "depth_auc": 0.0,
+        "normalized_depth_auc": 0.0
+      }
+    }
+  },
+  "unprojected_eval": null,
+  "train_history_tail": [
+    {
+      "step": 74,
+      "category": "deep_state",
+      "depth": 5,
+      "mean_reward": 0.05,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.00485,
+      "kl": 0.12129
+    },
+    {
+      "step": 75,
+      "category": "algo_trace",
+      "depth": 4,
+      "mean_reward": 0.15,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.0,
+      "kl": 0.0
+    },
+    {
+      "step": 76,
+      "category": "deep_state",
+      "depth": 8,
+      "mean_reward": 0.125,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.00647,
+      "kl": 0.16171
+    },
+    {
+      "step": 77,
+      "category": "algo_trace",
+      "depth": 4,
+      "mean_reward": 0.1083,
+      "verified_rate": 0.0,
+      "premature_rate": 0.1667,
+      "loss": 0.00558,
+      "kl": 0.13942
+    },
+    {
+      "step": 78,
+      "category": "deep_state",
+      "depth": 8,
+      "mean_reward": 0.1083,
+      "verified_rate": 0.0,
+      "premature_rate": 0.1667,
+      "loss": 0.01153,
+      "kl": 0.28823
+    },
+    {
+      "step": 79,
+      "category": "algo_trace",
+      "depth": 8,
+      "mean_reward": 0.15,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.0,
+      "kl": 0.0
+    },
+    {
+      "step": 80,
+      "category": "deep_state",
+      "depth": 2,
+      "mean_reward": 0.125,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.00656,
+      "kl": 0.16409
+    },
+    {
+      "step": 81,
+      "category": "algo_trace",
+      "depth": 8,
+      "mean_reward": 0.15,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.0,
+      "kl": 0.0
+    },
+    {
+      "step": 82,
+      "category": "deep_state",
+      "depth": 5,
+      "mean_reward": -0.0167,
+      "verified_rate": 0.0,
+      "premature_rate": 0.6667,
+      "loss": 0.00693,
+      "kl": 0.17324
+    },
+    {
+      "step": 83,
+      "category": "algo_trace",
+      "depth": 8,
+      "mean_reward": 0.1083,
+      "verified_rate": 0.0,
+      "premature_rate": 0.1667,
+      "loss": 0.01077,
+      "kl": 0.26919
+    },
+    {
+      "step": 84,
+      "category": "deep_state",
+      "depth": 2,
+      "mean_reward": 0.15,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.0,
+      "kl": 0.0
+    },
+    {
+      "step": 85,
+      "category": "algo_trace",
+      "depth": 2,
+      "mean_reward": 0.15,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.0,
+      "kl": 0.0
+    },
+    {
+      "step": 86,
+      "category": "deep_state",
+      "depth": 2,
+      "mean_reward": 0.1083,
+      "verified_rate": 0.0,
+      "premature_rate": 0.1667,
+      "loss": 0.00891,
+      "kl": 0.22287
+    },
+    {
+      "step": 87,
+      "category": "algo_trace",
+      "depth": 2,
+      "mean_reward": 0.15,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.0,
+      "kl": 0.0
+    },
+    {
+      "step": 88,
+      "category": "deep_state",
+      "depth": 3,
+      "mean_reward": 0.15,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.0,
+      "kl": 0.0
+    },
+    {
+      "step": 89,
+      "category": "algo_trace",
+      "depth": 8,
+      "mean_reward": 0.1083,
+      "verified_rate": 0.0,
+      "premature_rate": 0.1667,
+      "loss": 0.01173,
+      "kl": 0.29325
+    },
+    {
+      "step": 90,
+      "category": "deep_state",
+      "depth": 3,
+      "mean_reward": 0.15,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.0,
+      "kl": 0.0
+    },
+    {
+      "step": 91,
+      "category": "algo_trace",
+      "depth": 4,
+      "mean_reward": 0.15,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.0,
+      "kl": 0.0
+    },
+    {
+      "step": 92,
+      "category": "deep_state",
+      "depth": 2,
+      "mean_reward": 0.15,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.0,
+      "kl": 0.0
+    },
+    {
+      "step": 93,
+      "category": "algo_trace",
+      "depth": 2,
+      "mean_reward": 0.15,
+      "verified_rate": 0.0,
+      "premature_rate": 0.0,
+      "loss": 0.0,
+      "kl": 0.0
+    }
+  ]
+}

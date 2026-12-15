@@ -1,0 +1,125 @@
+{
+  "active_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "eval_dtype": "bfloat16",
+  "baseline": {
+    "model_dir": "d:\\AIModelTestin_code\\models\\base",
+    "dtype": "bfloat16",
+    "ppl": 20.2909,
+    "stage1_passed": 3,
+    "stage1_total": 8,
+    "dev_score": 0.1667,
+    "dev_passed": 4,
+    "dev_total": 24,
+    "dev_by_category": {
+      "math": {
+        "passed": 1,
+        "total": 6,
+        "score": 0.1667
+      },
+      "logic": {
+        "passed": 3,
+        "total": 6,
+        "score": 0.5
+      },
+      "state": {
+        "passed": 0,
+        "total": 6,
+        "score": 0.0
+      },
+      "instruction": {
+        "passed": 0,
+        "total": 6,
+        "score": 0.0
+      }
+    },
+    "val_score": 0.125,
+    "val_passed": 2,
+    "val_total": 16,
+    "val_by_category": {
+      "math": {
+        "passed": 0,
+        "total": 4,
+        "score": 0.0
+      },
+      "logic": {
+        "passed": 1,
+        "total": 4,
+        "score": 0.25
+      },
+      "state": {
+        "passed": 0,
+        "total": 4,
+        "score": 0.0
+      },
+      "instruction": {
+        "passed": 1,
+        "total": 4,
+        "score": 0.25
+      }
+    },
+    "elapsed_s": 464.49,
+    "peak_rss_mb": 1706.3,
+    "timestamp": "2026-12-14T07:15:29Z"
+  },
+  "best": {
+    "model_dir": "D:\\AIModelTestin_code\\best_ckpt",
+    "dtype": "bfloat16",
+    "ppl": 21.464243,
+    "stage1_passed": 3,
+    "stage1_total": 8,
+    "dev_score": 0.2917,
+    "dev_passed": 7,
+    "dev_total": 24,
+    "dev_by_category": {
+      "math": {
+        "passed": 1,
+        "total": 6,
+        "score": 0.1667
+      },
+      "logic": {
+        "passed": 4,
+        "total": 6,
+        "score": 0.6667
+      },
+      "state": {
+        "passed": 1,
+        "total": 6,
+        "score": 0.1667
+      },
+      "instruction": {
+        "passed": 1,
+        "total": 6,
+        "score": 0.1667
+      }
+    },
+    "val_score": 0.3125,
+    "val_passed": 5,
+    "val_total": 16,
+    "val_by_category": {
+      "math": {
+        "passed": 3,
+        "total": 4,
+        "score": 0.75
+      },
+      "logic": {
+        "passed": 1,
+        "total": 4,
+        "score": 0.25
+      },
+      "state": {
+        "passed": 0,
+        "total": 4,
+        "score": 0.0
+      },
+      "instruction": {
+        "passed": 1,
+        "total": 4,
+        "score": 0.25
+      }
+    },
+    "elapsed_s": 663.724,
+    "peak_rss_mb": 1706.97,
+    "timestamp": "2026-12-14T09:10:57Z",
+    "exp_id": "exp73_cayley_swiglu_on_best"
+  }
+}
