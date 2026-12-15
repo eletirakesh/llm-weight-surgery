@@ -15,3 +15,6 @@ best_ckpt/
 # OS / editor artifacts
 .DS_Store
 Thumbs.db
+
+# Cloud packaging & pulled outputs
+cloud/dist/

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import gc
+import inspect
 import json
 import math
 import os
@@ -143,6 +144,15 @@ class _EphemeralStepCache:
                             torch.cat([past_k, key_states], dim=-2),
                             torch.cat([past_v, value_states], dim=-2),
                         )
+        elif self.base_cache is not None and hasattr(self.base_cache, "key_cache"):
+            if layer_idx < len(self.base_cache.key_cache):
+                past_k = self.base_cache.key_cache[layer_idx]
+                past_v = self.base_cache.value_cache[layer_idx]
+                if past_k is not None and past_v is not None and past_k.numel() > 0:
+                    return (
+                        torch.cat([past_k, key_states], dim=-2),
+                        torch.cat([past_v, value_states], dim=-2),
+                    )
         return key_states, value_states
 
 
@@ -338,37 +348,54 @@ class EqLoopController:
         use_cache: bool,
         extra_kwargs: dict[str, Any],
     ) -> torch.Tensor:
+        layer_params = inspect.signature(self.backbone.layers[0].forward).parameters
+        if "cache" in layer_params:
+            layer_cache_kwarg = "cache"
+        elif "past_key_values" in layer_params:
+            layer_cache_kwarg = "past_key_values"
+        else:
+            layer_cache_kwarg = "past_key_value"
+        layer_wants_cache_pos = "cache_position" in layer_params
         layer_types = getattr(self.config, "layer_types", None)
         for idx in layer_indices:
             decoder_layer = self.backbone.layers[idx]
             l_type = layer_types[idx] if layer_types is not None else "full_attention"
             attn_mask = causal_mask_mapping[l_type]
+            call_kw = dict(extra_kwargs)
+            if layer_wants_cache_pos and "cache_position" not in call_kw:
+                call_kw["cache_position"] = position_ids[0] if position_ids.dim() == 2 else position_ids
             if (
                 self.use_gradient_checkpointing
                 and torch.is_grad_enabled()
                 and hidden_states.requires_grad
             ):
-                def _call_layer(hs: torch.Tensor, _layer=decoder_layer, _mask=attn_mask) -> torch.Tensor:
+                def _call_layer(
+                    hs: torch.Tensor,
+                    _layer=decoder_layer,
+                    _mask=attn_mask,
+                    _ckw=call_kw,
+                ) -> torch.Tensor:
+                    _ckw_step = dict(_ckw)
+                    _ckw_step[layer_cache_kwarg] = None
                     return _layer(
                         hs,
                         attention_mask=_mask,
                         position_embeddings=position_embeddings,
                         position_ids=position_ids,
-                        cache=None,
                         use_cache=False,
-                        **extra_kwargs,
+                        **_ckw_step,
                     )
 
                 hidden_states = torch_checkpoint(_call_layer, hidden_states, use_reentrant=False)
             else:
+                call_kw[layer_cache_kwarg] = cache
                 hidden_states = decoder_layer(
                     hidden_states,
                     attention_mask=attn_mask,
                     position_embeddings=position_embeddings,
                     position_ids=position_ids,
-                    cache=cache,
                     use_cache=use_cache,
-                    **extra_kwargs,
+                    **call_kw,
                 )
         return hidden_states
 
@@ -377,6 +404,8 @@ class EqLoopController:
         from transformers.cache_utils import DynamicCache
         from transformers.masking_utils import create_causal_mask, create_sliding_window_causal_mask
 
+        mask_params = inspect.signature(create_causal_mask).parameters
+        out_fields = getattr(BaseModelOutputWithPast, "__dataclass_fields__", {})
         ctrl = self
 
         def eqloop_backbone_forward(
@@ -401,7 +430,10 @@ class EqLoopController:
                 inputs_embeds = ctrl.backbone.embed_tokens(input_ids)
 
             if use_cache and cache is None:
-                cache = DynamicCache(config=ctrl.config)
+                try:
+                    cache = DynamicCache(config=ctrl.config)
+                except TypeError:
+                    cache = DynamicCache()
 
             if position_ids is None:
                 past_seen_tokens = cache.get_seq_length() if cache is not None else 0
@@ -410,13 +442,26 @@ class EqLoopController:
                 ).unsqueeze(0)
 
             if not isinstance(causal_mask_mapping := attention_mask, dict):
-                mask_kwargs = {
+                mask_kwargs: dict[str, Any] = {
                     "config": ctrl.config,
-                    "inputs_embeds": inputs_embeds,
                     "attention_mask": attention_mask,
-                    "cache": cache,
-                    "position_ids": position_ids,
                 }
+                if "inputs_embeds" in mask_params:
+                    mask_kwargs["inputs_embeds"] = inputs_embeds
+                elif "input_embeds" in mask_params:
+                    mask_kwargs["input_embeds"] = inputs_embeds
+                if "cache" in mask_params:
+                    mask_kwargs["cache"] = cache
+                elif "past_key_values" in mask_params:
+                    mask_kwargs["past_key_values"] = cache
+                if "position_ids" in mask_params:
+                    mask_kwargs["position_ids"] = position_ids
+                if "cache_position" in mask_params:
+                    mask_kwargs["cache_position"] = (
+                        kwargs["cache_position"]
+                        if "cache_position" in kwargs
+                        else (position_ids[0] if position_ids.dim() == 2 else position_ids)
+                    )
                 causal_mask_mapping = {"full_attention": create_causal_mask(**mask_kwargs)}
                 if getattr(ctrl.backbone, "has_sliding_layers", False):
                     causal_mask_mapping["sliding_attention"] = create_sliding_window_causal_mask(**mask_kwargs)
@@ -452,7 +497,15 @@ class EqLoopController:
             residuals: list[float] = []
             alphas: list[float] = []
 
+            core_df = [
+                getattr(ctrl.backbone.layers[idx].self_attn, "deltaflow", None)
+                for idx in range(ctrl.core_a, ctrl.core_b)
+            ]
+            core_df = [br for br in core_df if br is not None]
+
             if k_target == 1:
+                for br in core_df:
+                    br.defer_commit = False
                 # Exact K=1 base-equivalence path (bypass KM damping)
                 u_0 = ctrl.eq_adapter.prepare_input(z_k, h_in, 0)
                 if use_cache and cache is not None:
@@ -490,52 +543,62 @@ class EqLoopController:
                 steps_executed = 1
             else:
                 steps_executed = 0
-                for k in range(k_target):
-                    is_final_train_step = ctrl.backbone.training and (k == k_target - 1)
-                    step_ctx = (
-                        nullcontext()
-                        if (not ctrl.backbone.training or is_final_train_step)
-                        else torch.no_grad()
-                    )
-                    with step_ctx:
-                        u_k = ctrl.eq_adapter.prepare_input(z_k, h_in, k)
-                        eph = _EphemeralStepCache(cache) if (use_cache and cache is not None) else None
-                        tilde_z = ctrl._run_layer_block(
-                            u_k,
-                            range(ctrl.core_a, ctrl.core_b),
-                            causal_mask_mapping,
-                            position_embeddings,
-                            position_ids,
-                            eph,
-                            bool(use_cache and cache is not None),
-                            kwargs,
+                prev_defer = [getattr(br, "defer_commit", False) for br in core_df]
+                for br in core_df:
+                    br.defer_commit = True
+                try:
+                    for k in range(k_target):
+                        is_final_train_step = ctrl.backbone.training and (k == k_target - 1)
+                        step_ctx = (
+                            nullcontext()
+                            if (not ctrl.backbone.training or is_final_train_step)
+                            else torch.no_grad()
                         )
-                        z_next, alpha_mean = ctrl.eq_adapter.km_step(z_k, tilde_z)
+                        with step_ctx:
+                            u_k = ctrl.eq_adapter.prepare_input(z_k, h_in, k)
+                            eph = _EphemeralStepCache(cache) if (use_cache and cache is not None) else None
+                            tilde_z = ctrl._run_layer_block(
+                                u_k,
+                                range(ctrl.core_a, ctrl.core_b),
+                                causal_mask_mapping,
+                                position_embeddings,
+                                position_ids,
+                                eph,
+                                bool(use_cache and cache is not None),
+                                kwargs,
+                            )
+                            z_next, alpha_mean = ctrl.eq_adapter.km_step(z_k, tilde_z)
 
-                    with torch.no_grad():
-                        r_k = float(
-                            ((tilde_z - z_k).float().norm() / (z_k.float().norm() + 1e-6)).item()
+                        with torch.no_grad():
+                            r_k = float(
+                                ((tilde_z - z_k).float().norm() / (z_k.float().norm() + 1e-6)).item()
+                            )
+                        residuals.append(r_k)
+                        alphas.append(float(alpha_mean.item()))
+                        steps_executed += 1
+
+                        should_halt = (
+                            (not ctrl.backbone.training)
+                            and k >= 1
+                            and ctrl.eps_halt > 0.0
+                            and r_k < ctrl.eps_halt
                         )
-                    residuals.append(r_k)
-                    alphas.append(float(alpha_mean.item()))
-                    steps_executed += 1
+                        is_last = (k == k_target - 1) or should_halt
+                        z_k = z_next
 
-                    should_halt = (
-                        (not ctrl.backbone.training)
-                        and k >= 1
-                        and ctrl.eps_halt > 0.0
-                        and r_k < ctrl.eps_halt
-                    )
-                    is_last = (k == k_target - 1) or should_halt
-                    z_k = z_next
-
-                    if is_last:
-                        if use_cache and cache is not None and eph is not None:
-                            # Commit ONLY the converged final step's KV tensors into persistent cache
-                            for l_idx in range(ctrl.core_a, ctrl.core_b):
-                                k_new, v_new = eph.latest_kv[l_idx]
-                                cache.update(k_new, v_new, l_idx)
-                        break
+                        if is_last:
+                            for br in core_df:
+                                if hasattr(br, "commit_pending_state"):
+                                    br.commit_pending_state()
+                            if use_cache and cache is not None and eph is not None:
+                                # Commit ONLY the converged final step's KV tensors into persistent cache
+                                for l_idx in range(ctrl.core_a, ctrl.core_b):
+                                    k_new, v_new = eph.latest_kv[l_idx]
+                                    cache.update(k_new, v_new, l_idx)
+                            break
+                finally:
+                    for br, st in zip(core_df, prev_defer):
+                        br.defer_commit = st
 
                 z_out = z_k
 
@@ -568,10 +631,12 @@ class EqLoopController:
                 kwargs,
             )
             hidden_states = ctrl.backbone.norm(hidden_states)
-            return BaseModelOutputWithPast(
-                last_hidden_state=hidden_states,
-                cache=cache if use_cache else None,
-            )
+            out_kw: dict[str, Any] = {"last_hidden_state": hidden_states}
+            if "cache" in out_fields:
+                out_kw["cache"] = cache if use_cache else None
+            else:
+                out_kw["past_key_values"] = cache if use_cache else None
+            return BaseModelOutputWithPast(**out_kw)
 
         self.backbone.forward = eqloop_backbone_forward
 

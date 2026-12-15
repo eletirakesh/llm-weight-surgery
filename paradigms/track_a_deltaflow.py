@@ -225,7 +225,9 @@ class DeltaFlowBranch(nn.Module):
 
         self.enabled: bool = True
         self.persistent_state: bool = False
+        self.defer_commit: bool = False
         self._state_M: torch.Tensor | None = None
+        self._pending_M: torch.Tensor | None = None
         self.last_state_norm: float = 0.0
 
         self.norm_in = RMSNormFast(self.hidden_size, device=device, dtype=dtype)
@@ -247,7 +249,13 @@ class DeltaFlowBranch(nn.Module):
 
     def reset_state(self) -> None:
         self._state_M = None
+        self._pending_M = None
         self.last_state_norm = 0.0
+
+    def commit_pending_state(self) -> None:
+        if self.persistent_state and self._pending_M is not None:
+            self._state_M = self._pending_M
+            self._pending_M = None
 
     def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
         if not self.enabled:
@@ -278,7 +286,10 @@ class DeltaFlowBranch(nn.Module):
         )
         self.last_state_norm = float(M_final.norm().item())
         if self.persistent_state:
-            self._state_M = M_final.detach()
+            if self.defer_commit:
+                self._pending_M = M_final.detach()
+            else:
+                self._state_M = M_final.detach()
 
         o_heads = self.norm_out(o_fp32.to(hidden_states.dtype))  # [B, G, T, d_f]
         o_flat = o_heads.transpose(1, 2).contiguous().view(B, T, self.fast_dim)

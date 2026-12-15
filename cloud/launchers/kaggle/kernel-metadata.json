@@ -1,0 +1,16 @@
+{
+  "id": "REPLACE_WITH_KAGGLE_USERNAME/aimodeltestin-cloud-runner",
+  "title": "AIModelTestin Cloud Runner",
+  "code_file": "kaggle_runner.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

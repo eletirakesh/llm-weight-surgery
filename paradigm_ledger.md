@@ -244,3 +244,24 @@ All 4 tracks were CPU-verified (`--cpu-smoke-test`) before execution (`Track A` 
    - **Track D (`ThermoDiff`)** showed zero bidirectional advantage (`+0.0 pts` vs future mask) and causal CE memorization of calibration prose.
 2. **Highest-Leverage Pivot for Phase 3 (Awaiting Coordinator/User Direction)**:
    - **Programmatic CoT Trace Synthesis (`d=1..20`) + Warm-Start SFT**: Every procedural generator in `hard_5x_suite.py` (`_gen_deep_state_*`, `_gen_symbolic_*`, `_gen_algo_*`) knows the exact step-by-step execution trace. Teaching a compact scratchpad format via SFT on disjoint `train` seeds (`>= 10_000_000`) lifts `pass@6` from `0%` into the learnable RLVR zone (`> 10–30%`), unlocking **Track C (`VeriSynth-NS` + $A_l P_\perp$)** and **Track B (`EqLoop` + CoT)** — OR jumping directly to **`1.5B` (`2.78%` non-zero `pass@1`)** with CPU-offloaded `LoRA` / `int4` warm-start + GRPO!
+
+
+---
+
+## 7. Cloud Swarm Status: Phase 0–2 (2026-12-15)
+
+> Full resume details are in [`discoveries/CLOUD_SWARM_HANDOFF_LOG.md`](discoveries/CLOUD_SWARM_HANDOFF_LOG.md).
+
+- **Phase 0 (DONE):** Kaggle `2× Tesla T4` (29.12 GB, fp16, sdpa), with Qwen2.5 weights mounted offline from Kaggle Models. `hard_5x_suite` proxy (25 items) took 57.161 s, accuracy 0/25, PPL 20.182664.
+- **Phase 1 (DONE):** ADVANCE VeriSynth-R1, EqDelta-TTT (decoupled), SympSoliton. KILL NeuroLDPC-3F, SuperOpt-HyperGene, TropiPC-Graft. Details in `discoveries/phase1_skeptic_rubric.md`.
+- **Phase 2 code (DONE, CPU-verified):** `paradigms/phase2_{common,verisynth_r1,eqdelta_ttt,sympsoliton}.py` and `cloud/run_dual_t4.py`.
+- **Phase 2 Run A v1 & v2 (COMPLETE — FAIL/REVISE):** Kaggle kernel `aimodeltestin-p2-verisynth`:
+  - v1 (`2438.65s`, emulated `bf16` on T4, broken traces, `max_seq_len=384`): `VeriSynth-R1` `val=3/72 (4.17%)`, `ood=2/72 (2.78%)`, `PPL=20.3365 (+0.08%)`, `GRPO pass_rate=0.94%`; `SFT-Only d<=5` `val=2/72 (2.78%)`, `ood=0/72 (0.00%)`.
+  - v2 (`1397.32s`, native `fp16` + batched SFT/GRPO — SFT 3.4× faster `175.96s`, before `max_seq_len=768` & trace fixes): `VeriSynth-R1` `val=1/72 (1.39%)`, `ood=0/72 (0.00%)`, `PPL=20.1904 (-0.64%)`, `GRPO pass_rate=1.02%`; `SFT-Only d<=5` `val=2/72 (2.78%)`, `ood=1/72 (1.39%)`.
+- **Phase 2 Run B v1–v3 (`aimodeltestin-p2-eqdelta-symp`, `0.5B`):**
+  - v1 & v2 crashed (`62.3s` missing `--model-dir` in `run_dual_t4.py`; `32.2s` `SympSoliton` `geqrf_cuda` `Half` QR init & `EqLoop` `transformers` `create_causal_mask` signature mismatch — both fixed & smoke-tested).
+  - v3 GPU 1 (`SympSoliton`, `1670.2s` = `27.8m`, `191.7s` train + `1440.6s` uncached eval): `val=1/72 (1.39%)` [`deep_state d=2: 1/3`], `ood=0/72 (0.00%)`, `d>=8=0%`, `PPL=20.464682 (+0.71%)` -> **KILL** (frozen backbone + `d_s=64` sidecar could not learn multi-step execution despite `0.26` CE).
+  - v3 GPU 0 (`EqDelta-TTT` `k_eval=8`, `use_cache=False`): `240` unbatched steps finished in `1219.4s` (`ce=0.2192, kl=0.0046`), uncached eval hung `>71m` -> superseded after landing `use_cache=True` (`DynamicCache` + `DeltaFlow` `defer_commit`/`commit_pending_state` + `SympSoliton` `(q_hist, p_hist)` cache), batched `EqDelta` (`s_ttt=0`), and `max_seq_len=768`.
+- **Phase 2 Run B Diag v4 (COMPLETE — FAIL/REVISE):** `aimodeltestin-p2-eqdelta-symp` v4 (`1579.73s = 26.3m`, outputs in `cloud/dist/kaggle_p2_run_b_diag_v4/outputs/`):
+  - GPU 0 (`EqDelta-TTT` `0.5B` batched + `use_cache=True` + `k_prefill=1, k_eval=6`): train `565.2s` (`mean_ce=0.3886`), eval `977.5s` (`val=0/72 (0.00%)`, `ood=0/72 (0.00%)`, `d>=8=0%`, `PPL=20.198002 (-0.61%)`) -> **FAIL / REVISE**.
+  - GPU 1 (`VeriSynth-R1` `0.5B` fixed `768`-tok traces): SFT `158.8s` (`mean_ce=0.2572`), GRPO `1155.3s` (`pass_rate=1.72%`, `nonzero_std=39/80`), eval `145.97s` (`val=1/72 (1.39%)`, `ood=0/72 (0.00%)`, `d>=8=0%`, `PPL=20.193492 (-0.63%)`) -> **FAIL / REVISE**. `run_15b` preset staged for next session.
