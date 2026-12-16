@@ -144,6 +144,20 @@ if modal is not None:
             "tail": "".join(lines[-40:]),
         }
 
+    @app.function(
+        image=image,
+        timeout=7500,
+        volumes={REMOTE_VOL_DIR: ckpt_volume},
+    )
+    def launch_fanout_coordinator(jobs: list[dict]) -> list[dict]:
+        """Run a multi-GPU fan-out strictly inside Modal cloud (immune to local client disconnect)."""
+        results = list(run_shell_on_gpu.map(jobs))
+        summary_path = Path(REMOTE_CKPT_DIR) / f"fanout_summary_{int(time.time())}.json"
+        summary_path.parent.mkdir(parents=True, exist_ok=True)
+        summary_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+        ckpt_volume.commit()
+        return results
+
     @app.local_entrypoint()
     def main(
         model: str = "1.5b",
@@ -155,6 +169,7 @@ if modal is not None:
         run_cmd: str = "",
         fanout_cmds: str = "",
         fanout_json: str = "",
+        detach_spawn: bool = False,
     ) -> None:
         _ensure_local_bundle(force=False)
         jobs: list[dict] = []
@@ -191,6 +206,21 @@ if modal is not None:
             if smoke_benchmark:
                 cmd += " --smoke-benchmark"
             jobs.append({"name": f"smoke_{model}", "cmd": cmd})
+
+        if detach_spawn:
+            fc = launch_fanout_coordinator.spawn(jobs)
+            print(
+                json.dumps(
+                    {
+                        "status": "SPAWNED",
+                        "function_call_id": fc.object_id,
+                        "jobs": [j["name"] for j in jobs],
+                    },
+                    indent=2,
+                ),
+                flush=True,
+            )
+            return
 
         if len(jobs) == 1:
             results = [run_shell_on_gpu.remote(jobs[0])]

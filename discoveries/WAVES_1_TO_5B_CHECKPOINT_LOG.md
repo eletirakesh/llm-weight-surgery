@@ -1,11 +1,11 @@
 # Waves 1–5B Research Checkpoint Log
 
-> Updated: 2026-12-16 08:13 IST  
+> Updated: 2026-12-16 19:22 IST  
 > Protected files verified untouched (`SHA-256`):
 > - `benchmark.py`: `7f38c069022f4617cd5cee410b595d4999d75f8808d40f84be97c241d7ef98a2`
 > - `diagnostics/hard_5x_suite.py`: `207801f1806bdc88c5fc104d4a478b245af42c838d701bfefd3ac522bfdd6bd5`
 >
-> Compute ledger (Modal L4 `bf16`): `9.961` completed GPU-hours across 11 logged Modal runs (`~$7.97` @ `$0.80/hr`, plus `~1.2` GPU-hrs on interrupted Wave-6A `ap-wAxzsuSWW9aexMmQs6nGkF` ≈ `~$8.93 / $30.00` free credit). Wave 6A is currently re-running (`ap-A5RcUywPkkM9LJS8QlbHoo`).
+> Compute ledger (Modal L4 `bf16`): `9.961` GPU-hrs (Waves 1–6B) + `~1.2` (interrupted 6A) + `0.21` (`H7-0`) + `1.90` (Stage-1 3-way fan-out) + `~1.57` (interrupted Stage-2 disconnect runs) + `3.51` (`W7-Uniform` + `W7-Weighted` detached fan-out) = **`~18.35` GPU-hrs (~`$14.68 / $30.00` free credit)**.
 
 ---
 
@@ -123,19 +123,47 @@ Source: `paradigms/wave6b_final_cert.py` (`1,200` steps, `3,914,789` tokens, `sk
 
 ---
 
-## 9. Office Laptop Resume & Next Steps
-- **Pull repo + saved Wave-6B cloud outputs on office laptop:**
-  ```powershell
-  git fetch origin
-  git checkout wip-cloud-phase2-checkpoint
-  git pull origin wip-cloud-phase2-checkpoint
-  .\.venv\Scripts\pip install modal
-  .\.venv\Scripts\modal token new
-  .\.venv\Scripts\modal volume get ai-model-testin-ckpts checkpoints/w6b_final_3b.json cloud\dist\w6b_final_3b.json --force
-  .\.venv\Scripts\modal volume get ai-model-testin-ckpts checkpoints/w6b_final_3b_adapter cloud\dist\w6b_final_3b_adapter --force
-  ```
-- **Remaining frontiers for Wave 7 on office laptop:**
-  1. Investigate `GSM8K` `-14.5 pt` gap (`gen_s` jumped `197s -> 284s`, likely `320`-token truncation or trace leakage -> test `max_new_tokens=512` on `w6b_final_3b_adapter` + higher `GSM8K` replay or `kl_w=0.20`).
-  2. Fix `algo_trace` `ood` (`18.1%` trunc at `d=16..20`) & `arc_rule_induction` joint dilution in 4-family mix.
+## 9. Wave 7 — Root-Cause Autopsy, Stage-1 Isolation, and Stage-2 Equal-Compute Certification (`3B`)
+
+### 9A. `H7-0` Zero-Train Diagnostic (`w6b_final_3b_adapter`, `ap-OFWCnaLULppTVe7TTOIijt`, `772s`)
+Source: `paradigms/wave7_diag.py` → `cloud/dist/w7_diag_h7_0.json`
+1. **`GSM8K` (`66.5% @ 320` → `67.0% @ 512`, only `+0.5 pts`):** `truncated_no_hash = 1/200` (`0.5%`), while **`65/67` failures (`calc_tag_or_format_drift`)** emitted raw HF `<<calc=res>>` tags from unstripped `gsm8k_train` replay + prose-only `CachedCalibrationKL`.
+2. **`symbolic_logic` `ood` `d=15` (`0/4 @ 320` → `3/4 = 75.0% @ 512`):** `neg_chain_eval` recovered **`3/3` (`100%`)** with extra token budget, confirming pure `320`-tok truncation.
+3. **`algo_trace ood` (`0/18` at both `320` and `512`):** Decoded `d=2, 4` traces showed branch-condition guesses (`(kx+i)%m1` skipped before `T/E/F`) and `% 13` drops on OOD moduli (`13, 17`).
+4. **`arc_rule_induction val` (`1/18 = 5.6%`, `0` truncs):** Identified **parity-lock bug** in `wave6b_final_cert.py:162` & `wave6a_atoms.py:530` (`sub_idx % 2` locked `seq_arc` to `mod=10` and `grid_arc` to symbol grids with **zero** `val` digit grids), plus unconditional `Check1: OK` without `E1` execution.
+
+### 9B. Stage-1 Isolated Atom Gates (`ap-j7wv5QrV6KevVAjE3J0GaX`, 3× L4)
+Source: `paradigms/wave7_atoms.py` → `cloud/dist/w7_{algo,csp,arc}_3b.json`
+- **`w7_algo` (`450` steps, `1452.7s`, `CalR=0.9987, HOR=0.9933`):** Positional unlabeled `v4` (`1>F 4 2 2`) hit `0` truncations, **but regressed `val` `35.3% → 11.8%`** (`dev 29.4%, ood 5.6%`) — **REJECTED** in favor of named 1-hop `_gen_algo_v2_fixed` (`W5B` + OOD-disjoint moduli `(6,8,9,10,12,14,15,16,18,20)` + `raw<mod` elision).
+- **`w7_csp` (`450` steps, `2353.8s`, `CalR=0.9952, HOR=0.9988`):** Compressing `M5:F^F=F` → `M5=F` and skipping `C*` diff lines hit `0` truncations, **but regressed `val` `64.7% → 41.2%`** (`ood 47.1%`) — **REJECTED** in favor of Wave-6A's exact `build_fixed_csp_trace` (CPU checks also confirmed `neg_chain_eval` has `0` dead nodes).
+- **`w7_arc` (`500` steps, `2539.2s`, `CalR=0.9970, HOR=0.9973`):** Decoupling `(subtype, depth, shift_ood_style, include_confuser)` lifted **`grid_arc val` `0/6 → 1/6 (16.7%)`**, matching `16.7%` (`3/18`) `val` (`dev 11.1%, ood 0.0%`) — **KEPT** (`_gen_arc_v4`).
+
+### 9C. Stage-2 Equal-Compute Certification (`W7-Uniform` vs `W7-Weighted`, `ap-nMooF9l1j6sahit1Jq3neA`)
+Source: `paradigms/wave7_cert.py` (`1,200` steps, `eff_bs=8`, `H7-G` calc-tag-stripped `gsm8k_train` + `CachedMathKL` `kl_math_w=0.15` `16/16` verified base CoTs + `kl_w=0.12`, launched via `--detach-spawn` `launch_fanout_coordinator` in `cloud/launchers/modal_app.py`) → `cloud/dist/w7_{uniform,weighted}_3b.json`
+
+| Metric | `base 3B` | `Wave-6B` (`1,200`) | `W7-Uniform` (`1,200`) | **`W7-Weighted` (`1,200`)** |
+|---|---:|---:|---:|---:|
+| **`hard_5x_suite val`** (`72`) | 1.4% | 38.9% (`28/72`) | 33.3% (`24/72`) | **40.3% (`29/72`)** *(new best)* |
+| — `deep_state` (`val`) | 0.0% | 60.0% | 65.0% | **70.0%** *(+10.0 pts)* |
+| — `symbolic_logic` (`val`) | 0.0% | **58.8%** | 47.1% | 35.3% *(12.5% share)* |
+| — `algo_trace` (`val`) | 0.0% | 29.4% | 17.6% | **35.3%** *(+5.9 pts)* |
+| — `arc_rule_induction` (`val`) | 5.6% | 5.6% | 0.0% | **16.7%** *(3× W6B)* |
+| — `d >= 8` (`val`, `30`) | 0.0% | 23.3% | 23.3% | **23.3%** (`d=16: 33.3%`) |
+| **`hard_5x_suite ood`** (`72`) | 1.4% | 22.2% (`16/72`) | **26.4% (`19/72`)** | 20.8% (`15/72`) |
+| — `deep_state / symbolic_logic` (`ood`) | 0.0% / 0.0% | 35.0% / **52.9%** | **45.0% / 52.9%** | 30.0% / **52.9%** |
+| — `arc_rule / algo_trace` (`ood`) | 0.0% / 0.0% | 0.0% / 0.0% | **5.9%** / 0.0% | 0.0% / 0.0% |
+| **Untouched `benchmark.py` (`40`)** | 50.0% | **67.5% (`27/40`)** | 60.0% (`24/40`) | 57.5% (`23/40`) |
+| **`ARC-Challenge` (`200` test)** | 41.0% | 76.0% (`152/200`) | 72.5% (`145/200`) | **77.0% (`154/200`)** *(new best)* |
+| **`GSM8K` (`200` test)** | **81.0%** | 66.5% (`133/200`) | 66.0% (`132/200`) | **72.0% (`144/200`, `226s`)** *(+5.5 pts)* |
+| **Cal / Held-Out PPL Ratio** | `1.000 / 1.000` | `0.9999 / 1.0054` | `0.9985 / 1.0089` | **`0.9950 / 1.0068`** *(PASS)* |
+
+---
+
+## 10. Resume & Wave 8 Next Steps
+- **Modal artifacts saved on `ai-model-testin-ckpts`:** `checkpoints/w7_{diag_h7_0,algo_3b,csp_3b,arc_3b,uniform_3b,weighted_3b}.json` and adapters `w7_{algo,csp,arc,uniform,weighted}_3b_adapter`. Use `modal run --detach cloud/launchers/modal_app.py --detach-spawn --fanout-cmds "..."` for disconnect-safe runs.
+- **Wave 8 frontiers:**
+  1. Run fast 1-budget `paradigms/wave7_diag.py` (`~6–7 min`) on `/vol/checkpoints/w7_weighted_3b_adapter` to verify whether `<<calc>>` tags dropped to `0` on `GSM8K` (`72.0%` vs `81.0%` base) and inspect remaining `algo_trace ood` (`0%`) failures.
+  2. Rebalance the 16-item mix (`5 arc, 4 algo, 3 symbolic_logic, 2 deep_state, 2 gsm8k_train`) to restore `symbolic_logic val` (`35.3% → 58.8%+`) and `benchmark.py` without losing `W7-Weighted`'s `deep_state` (`70%`) / `algo_trace` (`35.3%`) / `arc_rule` (`16.7%`) gains.
+  3. Investigate `GSM8K` final `-9.0 pt` gap (`kl_math_w` / `gsm8k_train` replay format vs Qwen2.5 native CoT) and `algo_trace ood` zero-shot modulus/variable transfer.
 
 
