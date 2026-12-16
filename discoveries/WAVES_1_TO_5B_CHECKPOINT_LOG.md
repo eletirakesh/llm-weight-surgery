@@ -102,15 +102,40 @@ Source: `paradigms/wave6a_atoms.py` → `cloud/dist/wave6a_results/w6a_*.json`
 
 ---
 
-## 8. Active Run & Office Laptop Resume Guide
-- **Active Cloud Run (Wave 6B, Modal L4):** `python paradigms/wave6b_final_cert.py --mode train --model-dir Qwen/Qwen2.5-3B-Instruct --steps 1200 --micro-bs 2 --grad-accum 4 --kl-w 0.12 --gsm8k-limit 200 --arc-limit 200 --save-adapter-dir /vol/checkpoints/w6b_final_3b_adapter --output-json /vol/checkpoints/w6b_final_3b.json`
-  - Observed at `step=1000/1200` (`ce=0.0656, kl=0.0015, skip=0, elapsed=3889.8s`); remaining training + certification finishes ~`10:20 IST` and persists to Modal volume `ai-model-testin-ckpts` under `/vol/checkpoints/w6b_final_3b.json` & `w6b_final_3b_adapter/`.
-- **On Office Laptop (after `git pull origin wip-cloud-phase2-checkpoint`):**
+## 8. Wave 6B Final Unified Certification (`w6b_final_3b`, Modal L4 `bf16`, `ap-R2ydkz9MRFQJTuSfsGV94Q`)
+Source: `paradigms/wave6b_final_cert.py` (`1,200` steps, `3,914,789` tokens, `skip=0`, `train_s=4678.2s`, `total=5470.5s`, adapter `114.34 MB` saved at `/vol/checkpoints/w6b_final_3b_adapter/lora_adapter.pt`, JSON at `/vol/checkpoints/w6b_final_3b.json`).
+
+| Metric | `base 3B` (`cert_base_3b`) | `Wave-4 3B` (`800` steps) | **`Wave-6B 3B` (`1,200` steps)** | Delta vs `base 3B` |
+|---|---:|---:|---:|---|
+| **`hard_5x_suite val`** (`72` items) | 1.4% (`1/72`) | 33.3% (`24/72`) | **38.9% (`28/72`)** | **+37.5 pts (27.8×)** |
+| — `deep_state` (`val`) | 0.0% | 60.0% | **60.0%** | +60.0 pts |
+| — `symbolic_logic` (`val`) | 0.0% | 58.8% | **58.8%** | +58.8 pts |
+| — `algo_trace` (`val`) | 0.0% | 5.9% | **29.4%** | **+29.4 pts** |
+| — `arc_rule_induction` (`val`) | 5.6% | 5.6% | 5.6% | 0.0 pts |
+| — `d >= 8` (`val`, `30` items) | 0.0% | 26.7% | **23.3%** (`7/30`, `d=12: 44.4%`) | **+23.3 pts** |
+| **`hard_5x_suite ood`** (`72` items) | 1.4% (`1/72`) | 22.2% (`16/72`) | **22.2% (`16/72`)** | **+20.8 pts (16×)** |
+| — `deep_state / symbolic_logic` (`ood`) | 0.0% / 0.0% | 30.0% / 58.8% | **35.0% / 52.9%** | +35.0 / +52.9 pts |
+| **Untouched `benchmark.py` (`40` items)** | 50.0% (`20/40`) | 50.0% (`20/40`) | **67.5% (`27/40`)** (`val: 75.0%`) | **+17.5 pts transfer!** |
+| **`ARC-Challenge` (`200` test)** | 41.0% | 70.5% | **76.0% (`152/200`)** | **+35.0 pts** |
+| **`GSM8K` (`200` test)** | 81.0% | 67.0% | 66.5% (`133/200`) | -14.5 pts (remaining target) |
+| **Calibration PPL Ratio** (`<= 1.05x`) | 1.0000× | 1.0027× | **0.9999×** (`11.0699` vs `11.0714`) | **Zero fluency loss** |
+| **Held-Out PPL Ratio** (`<= 1.05x`) | 1.0000× | 1.0126× | **1.0054×** (`9.3234` vs `9.2736`) | **+0.54% only** |
+
+---
+
+## 9. Office Laptop Resume & Next Steps
+- **Pull repo + saved Wave-6B cloud outputs on office laptop:**
   ```powershell
+  git fetch origin
+  git checkout wip-cloud-phase2-checkpoint
+  git pull origin wip-cloud-phase2-checkpoint
   .\.venv\Scripts\pip install modal
   .\.venv\Scripts\modal token new
   .\.venv\Scripts\modal volume get ai-model-testin-ckpts checkpoints/w6b_final_3b.json cloud\dist\w6b_final_3b.json --force
   .\.venv\Scripts\modal volume get ai-model-testin-ckpts checkpoints/w6b_final_3b_adapter cloud\dist\w6b_final_3b_adapter --force
   ```
-  - All scripts also pass `--cpu-smoke-test` locally without a GPU.
+- **Remaining frontiers for Wave 7 on office laptop:**
+  1. Investigate `GSM8K` `-14.5 pt` gap (`gen_s` jumped `197s -> 284s`, likely `320`-token truncation or trace leakage -> test `max_new_tokens=512` on `w6b_final_3b_adapter` + higher `GSM8K` replay or `kl_w=0.20`).
+  2. Fix `algo_trace` `ood` (`18.1%` trunc at `d=16..20`) & `arc_rule_induction` joint dilution in 4-family mix.
+
 
