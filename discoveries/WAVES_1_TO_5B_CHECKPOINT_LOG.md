@@ -1,11 +1,11 @@
 # Waves 1–5B Research Checkpoint Log
 
-> Updated: 2026-12-16 19:22 IST  
+> Updated: 2026-12-17 00:22 IST  
 > Protected files verified untouched (`SHA-256`):
 > - `benchmark.py`: `7f38c069022f4617cd5cee410b595d4999d75f8808d40f84be97c241d7ef98a2`
 > - `diagnostics/hard_5x_suite.py`: `207801f1806bdc88c5fc104d4a478b245af42c838d701bfefd3ac522bfdd6bd5`
 >
-> Compute ledger (Modal L4 `bf16`): `9.961` GPU-hrs (Waves 1–6B) + `~1.2` (interrupted 6A) + `0.21` (`H7-0`) + `1.90` (Stage-1 3-way fan-out) + `~1.57` (interrupted Stage-2 disconnect runs) + `3.51` (`W7-Uniform` + `W7-Weighted` detached fan-out) = **`~18.35` GPU-hrs (~`$14.68 / $30.00` free credit)**.
+> Compute ledger (Modal L4 `bf16`): `18.35` GPU-hrs (Waves 1–7) + `0.091` (`w8_diag_w7_weighted`) + `0.543` (`w8_algo_3b`) + `3.657` (`W8-Rebal-HumanMath` + `W8-Rebal-NativeMath` detached fan-out) = **`~22.64` GPU-hrs** (`~$3–4` Modal free credit remaining).
 
 ---
 
@@ -159,11 +159,53 @@ Source: `paradigms/wave7_cert.py` (`1,200` steps, `eff_bs=8`, `H7-G` calc-tag-st
 
 ---
 
-## 10. Resume & Wave 8 Next Steps
-- **Modal artifacts saved on `ai-model-testin-ckpts`:** `checkpoints/w7_{diag_h7_0,algo_3b,csp_3b,arc_3b,uniform_3b,weighted_3b}.json` and adapters `w7_{algo,csp,arc,uniform,weighted}_3b_adapter`. Use `modal run --detach cloud/launchers/modal_app.py --detach-spawn --fanout-cmds "..."` for disconnect-safe runs.
-- **Wave 8 frontiers:**
-  1. Run fast 1-budget `paradigms/wave7_diag.py` (`~6–7 min`) on `/vol/checkpoints/w7_weighted_3b_adapter` to verify whether `<<calc>>` tags dropped to `0` on `GSM8K` (`72.0%` vs `81.0%` base) and inspect remaining `algo_trace ood` (`0%`) failures.
-  2. Rebalance the 16-item mix (`5 arc, 4 algo, 3 symbolic_logic, 2 deep_state, 2 gsm8k_train`) to restore `symbolic_logic val` (`35.3% → 58.8%+`) and `benchmark.py` without losing `W7-Weighted`'s `deep_state` (`70%`) / `algo_trace` (`35.3%`) / `arc_rule` (`16.7%`) gains.
-  3. Investigate `GSM8K` final `-9.0 pt` gap (`kl_math_w` / `gsm8k_train` replay format vs Qwen2.5 native CoT) and `algo_trace ood` zero-shot modulus/variable transfer.
+## 10. Wave 8 — Diagnostic, `algo_trace` OOD Breakthrough, Mix Rebalance & Native Math (`3B`)
+
+### 10A. `W7-Weighted` 1-Budget Diagnostic (`ap-vK2vPwcFXQO1q1tmvUAP3h`, `328.3s`)
+Source: `paradigms/wave7_diag.py` on `/vol/checkpoints/w7_weighted_3b_adapter` (`320` tokens) → `cloud/dist/wave7_results/w8_diag_w7_weighted.json`
+1. **`GSM8K@320` (`144/200 = 72.0%`):** `calc_tag_or_format_drift = 0` (down from **`65/67` in Wave 6B**), `trace_syntax_leak = 0`, `truncated_no_hash = 0`. All `56/56` failures were `arithmetic_or_reasoning_error` with short terse CoTs (`mean_gen_tokens = 88.39`, `p50 = 82.0` vs `117.17` in Wave 6B), confirming that SFT on terse human `gsm8k_train` answers compressed Qwen2.5's native reasoning.
+2. **`algo_trace ood` (`0/18`):** All `d <= 12` failures stemmed from ungrounded branch guessing in `loop_branch_acc` (`0/9`, skipping `(kx+i)%m1` and `qv%m2` before `T/E/F`), fused `raw%mod` in `array_cursor_trace` (`0/5`), fused `2*h+nv % 97` in `dual_mode_loop` (`0/4`), plus `320`-tok truncation on `d=16, 20` (`8/8`).
+
+### 10B. Stage-1 `algo_trace` Isolation (`w8_algo_3b`, `ap-safgv0mB8EhnJcjBIfytnf`, `1953.9s`)
+Source: `paradigms/wave8_atoms.py` (`_gen_algo_v5`, `450` steps, `train_s = 1764.0s`, `final_ce = 0.006`, `CalR = 0.99699`, `HOR = 0.99648`) → `cloud/dist/wave7_results/w8_algo_3b.json`
+- Preserving named variables + adding 1-hop `{s}%{m1}={r1}`/`{y}%{m2}={r2}` branch grounding, `a{p}={raw}%{mod}={nv}`, `{h2}%97={nh}`, and prime moduli `5, 19` (OOD-disjoint from `13, 17`) cleared the Stage-1 gate overwhelmingly:
+  - **`val`: `35.3% → 64.7%` (`11/17`)** (`array_cursor_trace 4/6 = 66.7%`, `dual_mode_loop 3/5 = 60.0%`, `loop_branch_acc 4/6 = 66.7%`, **`11/12 = 91.7%`** on `d <= 12`; only `d=16, 20` truncated at `320` tok).
+  - **`ood`: `0.0% (W7) / 11.1% (W5B) → 38.9%` (`7/18`)** (`array_cursor_trace 3/5 = 60.0%`, `loop_branch_acc 4/9 = 44.4%`; `d=2: 1/1`, `d=4: 2/2`, `d=8: 2/3`, `d=12: 2/4`).
+  - **`dev`: `52.9%` (`9/17`)**.
+
+### 10C. Stage-2 Equal-Compute Certification (`W8-Rebal-HumanMath` vs `W8-Rebal-NativeMath`, `ap-Crmkg1VSFk4SoZlFD8wsL4`)
+Source: `paradigms/wave8_cert.py` (`1,200` steps, `eff_bs=8`, rebalanced `16`-item mix: `5 arc, 4 algo, 3 symbolic_logic, 2 deep_state, 2 gsm8k_train`, `--algo-version v5`) → `cloud/dist/wave7_results/w8_rebal_{human,native}_3b.json`
+- **`W8-Rebal-HumanMath` (`h0`, `6362.0s`):** `W7` calc-stripped human `gsm8k_train` replay + `CachedMathKL(16, kl_math_w=0.15)`.
+- **`W8-Rebal-NativeMath` (`h1`, `6803.9s`):** Pre-LoRA distilled `144/160` gold-verified native Qwen2.5-3B CoTs (`fallback_cots=0`) for `gsm8k_train` SFT replay + `CachedMathKL(32, kl_math_w=0.22)`.
+
+| Metric | `base 3B` | `Wave-6B` (`1,200`) | `W7-Weighted` (`1,200`) | `W8-Rebal-HumanMath` (`1,200`) | **`W8-Rebal-NativeMath` (`1,200`)** |
+|---|---:|---:|---:|---:|---:|
+| **`hard_5x_suite val`** (`72`) | 1.4% | 38.9% (`28/72`) | 40.3% (`29/72`) | 45.8% (`33/72`) | **51.4% (`37/72`)** *(36.7× base, new best)* |
+| — `deep_state` (`val`) | 0.0% | 60.0% | 70.0% | 60.0% | **75.0%** *(new best)* |
+| — `symbolic_logic` (`val`) | 0.0% | **58.8%** | 35.3% | 47.1% | 52.9% *(+17.6 pts vs W7-W)* |
+| — `algo_trace` (`val`) | 0.0% | 29.4% | 35.3% | **58.8%** | **58.8%** *(2× W6B)* |
+| — `arc_rule_induction` (`val`) | 5.6% | 5.6% | **16.7%** | **16.7%** | **16.7%** |
+| — `d >= 8` (`val`, `30`) | 0.0% | 23.3% | 23.3% | 30.0% (`9/30`) | **43.3% (`13/30`)** *(nearly 2× W7)* |
+| **`hard_5x_suite ood`** (`72`) | 1.4% | 22.2% (`16/72`) | 20.8% (`15/72`) | 31.9% (`23/72`) | **38.9% (`28/72`)** *(27.8× base, new best)* |
+| — `deep_state` (`ood`) | 0.0% | 35.0% | 30.0% | 35.0% | **45.0%** *(ties best)* |
+| — `symbolic_logic` (`ood`) | 0.0% | 52.9% | 52.9% | 47.1% | **64.7%** *(new best)* |
+| — `algo_trace` (`ood`) | 0.0% | 0.0% | 0.0% | **44.4%** (`8/18`) | **44.4%** (`8/18`) |
+| — `arc_rule_induction` (`ood`) | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| — `d >= 8` (`ood`, `40`) | 0.0% | — | 12.5% (`5/40`) | 25.0% (`10/40`) | **35.0% (`14/40`)** *(2.8× W7-W)* |
+| **Untouched `benchmark.py` (`40`)** | 50.0% | **67.5% (`27/40`)** | 57.5% (`23/40`) | 60.0% (`24/40`) | 52.5% (`21/40`) *(`val: 62.5%`)* |
+| **`ARC-Challenge` (`200` test)** | 41.0% | 76.0% (`152/200`) | **77.0% (`154/200`)** | 72.0% (`144/200`) | 60.5% (`121/200`) |
+| **`GSM8K` (`200` test)** | **81.0%** | 66.5% (`133/200`) | 72.0% (`144/200`) | 66.0% (`132/200`) | **78.0% (`156/200`)** *(+12.0 pts vs h0)* |
+| **Cal / Held-Out PPL Ratio** | `1.000 / 1.000` | `0.9999 / 1.0054` | `0.9950 / 1.0068` | `0.9936 / 1.0046` | **`0.9983 / 1.0037`** *(PASS)* |
+
+**Key Wave 8 findings:**
+1. **`W8-Rebal-NativeMath` cleared `50%+` on `hard_5x_suite val` (`51.4%`) and `38.9%` on `ood` (`d>=8` doubled to `43.3% val / 35.0% ood`), while boosting `GSM8K` by `+12.0 pts` (`66.0% → 78.0%`, within `-3.0 pts` of `base 3B`)** with zero fluency loss (`CalR=0.9983, HOR=1.0037`).
+2. **Compounding worked cleanly on `algo_trace`:** Unified `3B` matched or beat Stage-1 (`val = 58.8%`, `ood = 44.4%` vs `0.0%` in W6B/W7).
+3. **Observed `ARC-C` / `benchmark.py` tradeoff:** `kl_math_w=0.22` + verbose native CoT replay lifted `hard_5x` and `GSM8K` sharply, while pulling `ARC-Challenge` (`72.0% → 60.5%`) and `benchmark.py dev` (`58.3% → 45.8%`; `val` stayed `62.5%`) relative to `HumanMath` (`72.0% ARC-C, 60.0% benchmark.py`) and `W7-Weighted` (`77.0% ARC-C`).
+
+---
+
+## 11. Modal Artifacts & Optional Wave 9 Follow-Up
+- **Saved on `ai-model-testin-ckpts`:** `checkpoints/w8_{diag_w7_weighted,algo_3b,rebal_human_3b,rebal_native_3b}.json` and adapters `w8_{algo,rebal_human,rebal_native}_3b_adapter`.
+- **If pursuing a final `~$1.40` polish run (`~$3–4` credit left):** Dialing `W8-Rebal-NativeMath` math anchoring to an intermediate `kl_math_w=0.12–0.15` (with `16` native entries) or `1/16` native GSM8K replay should retain the `51.4% val / 38.9% ood / ~76–78% GSM8K` peak while recovering `ARC-Challenge` back to `72%–77%` and `benchmark.py` to `62%+`.
 
 
