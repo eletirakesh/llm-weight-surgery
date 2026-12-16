@@ -1,0 +1,116 @@
+# Waves 1–5B Research Checkpoint Log
+
+> Updated: 2026-12-16 08:13 IST  
+> Protected files verified untouched (`SHA-256`):
+> - `benchmark.py`: `7f38c069022f4617cd5cee410b595d4999d75f8808d40f84be97c241d7ef98a2`
+> - `diagnostics/hard_5x_suite.py`: `207801f1806bdc88c5fc104d4a478b245af42c838d701bfefd3ac522bfdd6bd5`
+>
+> Compute ledger (Modal L4 `bf16`): `9.961` completed GPU-hours across 11 logged Modal runs (`~$7.97` @ `$0.80/hr`, plus `~1.2` GPU-hrs on interrupted Wave-6A `ap-wAxzsuSWW9aexMmQs6nGkF` ≈ `~$8.93 / $30.00` free credit). Wave 6A is currently re-running (`ap-A5RcUywPkkM9LJS8QlbHoo`).
+
+---
+
+## 1. Phase 1 Mechanistic Autopsy (Pre-Wave 1)
+Why prior `0.5B` runs (`VeriSynth-R1`, `SympSoliton`, `EqDelta-TTT`, `SFT-Only`) stalled at `0.0%–4.2%`:
+1. **Post-hoc `dual_gram_project_and_merge` (`tau_cal=0.95`)** erased **47.0%–63.5%** of reasoning activation energy (`L12.q_proj: 63.49%`, `L12.o_proj: 57.98%`, `L12.gate_proj: 48.27%`) because `CALIBRATION_PARAGRAPHS` spans math, logic, and code.
+2. **Zero-CoT format copying & value compounding:** Base `models/base` scored `0/13` with `0` truncations (5–29 tokens), echoing prompt format examples (`#### x=4, y=2, acc=7`); teacher-forced `token_acc = 80.6%` masked `critical_value_acc = 58.5%`.
+3. **Non-Markovian / stub oracle traces:** `20.6%` (`198/960`) of Phase 2 training traces were 0-step stubs (`csp_order` 100%, `arc_rule d>=4` 44.6%), `stack_ops` omitted `stack=[...]` after `Init:`, `50.6%` truncated at `max_seq_len=384`, and `95%` (`57/60`) of verbose `d=20` traces overflowed `max_new_tokens=320`.
+
+---
+
+## 2. Wave 1 — Clean Baseline & Representation/Loss Isolation (`1.5B`, `deep_state`, `d∈{2,3,5}` train)
+Source: `paradigms/single_atom_lab.py` → `cloud/dist/wave1_results/checkpoints/w1_*.json`
+
+| Arm | `d=2` | `d=3` | `d=5` | **`d≤5`** | `d=8` | `d=12` | **`d=8–16`** | `OOD≤5` | `OOD8–16` | `Faith` | `CalR / HOR` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `base` (`1.5B` `bf16`) | 4.2% | 4.2% | 0.0% | **2.8%** | 0.0% | 0.0% | **0.0%** | 0.0% | 0.0% | 0.0% | `1.0000 / 1.0000` |
+| `H0` (all-28L LoRA `r=32`, verbose named) | 100.0% | 58.3% | 45.8% | **68.1%** | 16.7% | 4.2% | **6.9%** | 55.6% | 11.1% | 75.0% | `0.9891 / 1.0009` |
+| `H0c` (compact positional `k>`) | 91.7% | 54.2% | 41.7% | 62.5% | 12.5% | 0.0% | 4.2% | 33.3% | 2.8% | 75.0% | `1.0061 / 0.9997` |
+| `H1-noUL` (`H0c` + val-CE + alpha-ren) | 83.3% | 50.0% | 37.5% | 56.9% | 8.3% | 0.0% | 2.8% | 41.7% | 0.0% | 75.0% | `1.0037 / 1.0056` |
+| `H1` (`H1-noUL` + diverging-tok UL) | 87.5% | 50.0% | 54.2% | 63.9% | 4.2% | 4.2% | 2.8% | 36.1% | 2.8% | 75.0% | `0.9920 / 1.0033` |
+| `H2` (`FIX:` self-corr — **KILLED**) | 95.8% | 45.8% | 33.3% | 58.3% | 8.3% | 0.0% | 2.8% | 36.1% | 5.6% | — | `1.0056 / 1.0020` (`25%` FP) |
+| `H3` (`DoRA r=64` + Fisher EWC) | 83.3% | 70.8% | 41.7% | 65.3% | 0.0% | 0.0% | 0.0% | 55.6% | 2.8% | 81.2% | `1.0119 / 1.0425` |
+
+**Key findings:** Killing post-hoc `P_perp` + all-28L LoRA + cached-ref KL (`0.05`) produced a **24× jump on `d≤5` (`2.8% → 68.1%`)** with intact fluency (`CalR=0.9891, HOR=1.0009`). However, `state_faithfulness` plateaued at `75%` because `d≥3` fused 4–5 hops (`IF/ELSE` + signed math; `PEEK_MUL`) into 1 token.
+
+---
+
+## 3. Wave 2 — 1-Hop Atomic Micro-Op Decomposition (`1.5B`, `deep_state`, `d∈{2,3,5}` train)
+Source: `paradigms/wave2_atomic_lab.py` → `cloud/dist/wave2_results/checkpoints/w2_*.json`
+
+| Arm | `d=2` | `d=3` | `d=5` | **`d≤5`** | `d=8` | `d=12` | `d=16` | `d=20` | **`d=8–16`** | `OOD≤5` | `OOD8–16` | `Faith` | `CalR / HOR` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `W2-A` (`NamedCompact`, 400) | 100.0% | 62.5% | 45.8% | **69.4%** | 4.2% | 0.0% | 0.0% | 0.0% | **1.4%** | 50.0% | 0.0% | 79.2% | `0.9981 / 1.0011` |
+| `W2-B` (`Atomic-Exec`, 400) | 100.0% | **79.2%** | 66.7% | **81.9%** | 29.2% | 0.0% | 0.0% | 0.0% | **9.7%** | **66.7%** | 5.6% | **87.5%** | `0.9962 / 1.0032` |
+| `W2-C` (`Atomic-2x`, 800) | 100.0% | 70.8% | **70.8%** | **80.6%** | **33.3%** | 0.0% | **8.3%** | **4.2%** | **13.9%** | 63.9% | **16.7%** | 83.3% | `0.9980 / 1.0018` |
+| `W2-D` (`Atomic-StepDPO`, 300+100) | 100.0% | 58.3% | 58.3% | 72.2% | **33.3%** | **4.2%** | 0.0% | 0.0% | **12.5%** | 58.3% | 11.1% | 79.2% | `0.9982 / 1.0054` |
+
+**Key findings:** 1-hop atomic decomposition (`W2-B` vs matched `W2-A`) caused a **+12.5 pt `d≤5`** and **7× `d=8` jump (`4.2% → 29.2%`)** with `0.0%` truncation; `W2-C` achieved `stack_ops d=8: 62.5%` and first `d=16/20` solves (`25% / 8%`). Exposed that delta-only `registers` decayed under longer training (`62% → 12%`) due to backward state scanning.
+
+---
+
+## 4. Wave 3 — Checkpointed Delta-Atomic + Curriculum/Step-DPO + `3B` Scaling (`deep_state`)
+Source: `paradigms/wave3_deep_breakthrough.py` → `cloud/dist/wave3_results/w3_*.json`
+
+| Arm | Model | Train Depths | `d≤5` | `d=8` | `d=12` | `d=16` | `d=20` | **`d=8–16`** | `OOD≤5` | `OOD8–16` | `OOD20` | `Faith` | `CalR / HOR` |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `W3-A` | `1.5B` | `2,3,5,8,10` | 80.6% | 66.7% | 37.5% | 16.7% | 16.7% | **40.3%** | 63.9% | 25.0% | 0.0% | 91.7% | `0.9954 / 1.0088` |
+| `W3-B` (+Step-DPO) | `1.5B` | `2,3,5,8,10` | 79.2% | 70.8% | 41.7% | 29.2% | 16.7% | **47.2%** | 52.8% | 30.6% | 8.3% | 79.2% | `0.9997 / 1.0038` |
+| **`W3-C` (curr)** | **`3B`** | `2,3,5,8,10` | **97.2%** | **83.3%** | **62.5%** | **54.2%** | **50.0%** | **66.7%** | **83.3%** | **52.8%** | **41.7%** | **95.8%** | **`0.9946 / 1.0087`** |
+| `W3-D` (pure `d≤5`) | `3B` | `2,3,5` only | 91.7% | 58.3% | 16.7% | 4.2% | 12.5% | **26.4%** | 66.7% | 30.6% | 0.0% | 95.8% | `0.9975 / 1.0031` |
+
+**Breakthrough:** `W3-C` cleared every Single-Atom Gate (**G1–G6**) including unseen depths `d=12, 16, 20` (`50.0%` at `2×` max trained depth; `stack_ops d=20: 75%`, `fsm d=12: 100%`), `95.8%` counterfactual state-faithfulness, `100.0%` exact line counts, and `0.0%` `d≤16` truncation.
+
+---
+
+## 5. Wave 4 — First Full 4-Family + Official Benchmark + External Certification
+Source: `paradigms/wave4_full_suite.py` → `cloud/dist/cert_results/cert_*.json`
+
+| Model | `hard_5x val` (`d≥8`) | `hard_5x ood` (`d≥8`) | `deep_state` (val/ood) | `symbolic_logic` (val/ood) | `algo_trace` (val/ood) | `arc_rule` (val/ood) | `benchmark.py` | `GSM8K (200)` | `ARC-C (200)` | `CalR / HOR` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `base 1.5B` | 2.8% (0.0%) | 0.0% (0.0%) | 0.0% / 0.0% | 5.9% / 0.0% | 0.0% / 0.0% | 5.6% / 0.0% | 20/40 (50.0%) | 61.0% | 71.5% | `1.000 / 1.000` |
+| `full 1.5B` (1200) | 31.9% (26.7%) | 15.3% (12.5%) | 60.0% / 20.0% | 52.9% / 41.2% | 5.9% / 0.0% | 5.6% / 0.0% | 17/40 (42.5%) | 50.0% | 73.5% | `1.003 / 1.001` |
+| `base 3B` | 1.4% (0.0%) | 1.4% (0.0%) | 0.0% / 0.0% | 0.0% / 0.0% | 0.0% / 0.0% | 5.6% / 5.9% | 20/40 (50.0%) | 81.0% | 41.0% | `1.000 / 1.000` |
+| **`full 3B` (800)** | **33.3% (26.7%)** | **22.2% (20.0%)** | **60.0% / 30.0%** | **58.8% / 58.8%** | 5.9% / 0.0% | 5.6% / 0.0% | **20/40 (50.0%)** | 67.0% | **70.5%** | `1.003 / 1.013` |
+
+**Diagnosis from Wave-4 `dev` + `GSM8K` autopsy (`ap-6RpZwgv5wpxvB5FWAGZdN0`):**
+1. **`GSM8K` `-14 pt` drop:** Weak KL (`0.05`) caused synthetic `Init: / 1>` syntax to leak onto English math word problems.
+2. **`algo_trace` (`5.9%`):** Non-Markovian omissions + no 1-hop `val` / branch checks + fixed `arr_len=4` / var names.
+3. **`arc_rule_induction` (`5.6%`):** Executed ops accurately on `Q.*`, but guessed `Rule:` on line 1 with no `Sig:` diffs and hallucinated `Ex1==OK` by copying `Ex1_out`.
+4. **`symbolic_logic:csp_order`:** Skipped clues whenever `len(perms) > 12`.
+
+---
+
+## 6. Waves 5A & 5B — Isolated Atom Fixes (`Qwen2.5-3B-Instruct`)
+Sources: `paradigms/wave5_atoms.py`, `paradigms/wave5b_atoms.py` → `cloud/dist/wave5{a,b}_results/*.json`
+
+- **Wave 5A (`w5a_algo_3b`, 500 steps):** `algo_trace` jumped **6×** (`5.9% → 35.3%` `val` & `dev`; `array_cursor_trace = 50.0% val / 66.7% dev`, `0` truncations, `CalR=1.001, HOR=0.995`).
+- **Wave 5B (`w5b_algo_3b`, 500 steps):** `dual_mode_loop` hit **`60.0%` `val`** (`algo_trace` `41.2% dev / 35.3% val / 11.1% ood`), exposing remaining `loop_branch_acc` branch-check omissions & `38.9%` (`7/18`) `ood` truncation.
+- **Wave 5B (`w5b_csp_3b`, 450 steps):** **`symbolic_logic:neg_chain_eval` hit `100.0%` (`11/11` `dev`, `11/11` `val`, `10/13 = 76.9%` `ood`)**, while catching an answer-order leak in `D0:` (`csp_order` sorted by `expected` instead of alphabetically).
+- **Wave 5B (`w5b_arc_3b`, 600 steps):** `arc_rule_induction` tripled (`5.6% → 16.7%` `dev` & `val`) with real `E1 != NO -> T2` mismatch recovery, while showing `E2` single-line `Ex1_out` copying & missing signed diffs.
+
+---
+
+## 7. Wave 6A (`w6a_*_3b`, Modal 3× L4 `bf16`, `ap-A5RcUywPkkM9LJS8QlbHoo`)
+Source: `paradigms/wave6a_atoms.py` → `cloud/dist/wave6a_results/w6a_*.json`
+
+- **`w6a_csp_3b` (`symbolic_logic`, 450 steps, `CalR=0.99615`, `HOR=1.00171`):**
+  - Alphabetical `D0:` ordering lifted `csp_order` from `0% → 33.3%` (`2/6` `val` & `dev`), `25.0%` (`1/4` `ood`), bringing `symbolic_logic` to **`64.7% val (11/17) / 47.1% ood (8/17)`** (`neg_chain_eval`: `81.8% val / 53.8% ood`).
+- **`w6a_arc_3b` (`arc_rule_induction`, 500 steps, `CalR=0.99612`, `HOR=0.99248`):**
+  - Signed `Ex1+Ex2` diffs + stepwise `Ex1` verification lifted `seq_arc` to **`25.0% val (3/12) / 10.0% ood (1/10)`** (overall `arc`: `16.7% val / 5.9% ood`). Decoded `dev` traces confirmed exact multi-step rule inference (`T1: sub1 -> append_sum`, `E1` verified, only missed final scalar sum mod 10).
+- **`w6a_algo_3b` (`algo_trace`, 450 steps, `CalR=1.00095`, `HOR=1.00171`):**
+  - Positional/compact format dropped `dev` accuracy (`41.2% → 11.8%`, `val 35.3% → 23.5%`), proving Wave 5B's named + 1-hop arithmetic (`_gen_algo_v2`) is superior and must be used in Wave 6B.
+
+---
+
+## 8. Active Run & Office Laptop Resume Guide
+- **Active Cloud Run (Wave 6B, Modal L4):** `python paradigms/wave6b_final_cert.py --mode train --model-dir Qwen/Qwen2.5-3B-Instruct --steps 1200 --micro-bs 2 --grad-accum 4 --kl-w 0.12 --gsm8k-limit 200 --arc-limit 200 --save-adapter-dir /vol/checkpoints/w6b_final_3b_adapter --output-json /vol/checkpoints/w6b_final_3b.json`
+  - Observed at `step=1000/1200` (`ce=0.0656, kl=0.0015, skip=0, elapsed=3889.8s`); remaining training + certification finishes ~`10:20 IST` and persists to Modal volume `ai-model-testin-ckpts` under `/vol/checkpoints/w6b_final_3b.json` & `w6b_final_3b_adapter/`.
+- **On Office Laptop (after `git pull origin wip-cloud-phase2-checkpoint`):**
+  ```powershell
+  .\.venv\Scripts\pip install modal
+  .\.venv\Scripts\modal token new
+  .\.venv\Scripts\modal volume get ai-model-testin-ckpts checkpoints/w6b_final_3b.json cloud\dist\w6b_final_3b.json --force
+  .\.venv\Scripts\modal volume get ai-model-testin-ckpts checkpoints/w6b_final_3b_adapter cloud\dist\w6b_final_3b_adapter --force
+  ```
+  - All scripts also pass `--cpu-smoke-test` locally without a GPU.
+

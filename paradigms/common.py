@@ -556,17 +556,19 @@ def load_qwen_model(
     device: str = "cpu",
     dtype: torch.dtype = torch.bfloat16,
 ) -> tuple[Any, Any]:
-    """Load local Qwen2.5 model and tokenizer with low host RAM overhead."""
+    """Load local or HF Hub Qwen2.5 model and tokenizer with low host RAM overhead."""
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     model_path = Path(model_dir)
-    tokenizer = AutoTokenizer.from_pretrained(str(model_path), local_files_only=True)
+    is_local = model_path.exists()
+    model_ref = str(model_path) if is_local else str(model_dir)
+    tokenizer = AutoTokenizer.from_pretrained(model_ref, local_files_only=is_local)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token_id = tokenizer.eos_token_id
 
     model = AutoModelForCausalLM.from_pretrained(
-        str(model_path),
-        local_files_only=True,
+        model_ref,
+        local_files_only=is_local,
         torch_dtype=dtype,
         low_cpu_mem_usage=True,
         use_kernels=False,
