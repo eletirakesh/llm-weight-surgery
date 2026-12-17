@@ -265,3 +265,24 @@ All 4 tracks were CPU-verified (`--cpu-smoke-test`) before execution (`Track A` 
 - **Phase 2 Run B Diag v4 (COMPLETE — FAIL/REVISE):** `aimodeltestin-p2-eqdelta-symp` v4 (`1579.73s = 26.3m`, outputs in `cloud/dist/kaggle_p2_run_b_diag_v4/outputs/`):
   - GPU 0 (`EqDelta-TTT` `0.5B` batched + `use_cache=True` + `k_prefill=1, k_eval=6`): train `565.2s` (`mean_ce=0.3886`), eval `977.5s` (`val=0/72 (0.00%)`, `ood=0/72 (0.00%)`, `d>=8=0%`, `PPL=20.198002 (-0.61%)`) -> **FAIL / REVISE**.
   - GPU 1 (`VeriSynth-R1` `0.5B` fixed `768`-tok traces): SFT `158.8s` (`mean_ce=0.2572`), GRPO `1155.3s` (`pass_rate=1.72%`, `nonzero_std=39/80`), eval `145.97s` (`val=1/72 (1.39%)`, `ood=0/72 (0.00%)`, `d>=8=0%`, `PPL=20.193492 (-0.63%)`) -> **FAIL / REVISE**. `run_15b` preset staged for next session.
+
+---
+
+## 8. Waves 1–8 Breakthrough Resolution & Final Recipe (`Qwen2.5-3B-Instruct`, Modal L4 `bf16`, 2026-12-16/17)
+
+> Full wave-by-wave records are in [`discoveries/WAVES_1_TO_5B_CHECKPOINT_LOG.md`](discoveries/WAVES_1_TO_5B_CHECKPOINT_LOG.md) and the complete synthesis is in [`discoveries/BREAKTHROUGH_REPORT.md`](discoveries/BREAKTHROUGH_REPORT.md).
+
+1. **Root Causes of Phase 1–2 `0.5B` Failure Resolved (Waves 1–3):**
+   - Replaced post-hoc `dual_gram_project_and_merge` (`P_perp`, which erased `47%–63.5%` of reasoning energy) with **in-loop `CachedCalibrationKL`** (`kl_w = 0.05–0.12`, pre-LoRA hidden-state distillation over `CALIBRATION_PARAGRAPHS`, preserving `CalR <= 1.000`, `HOR <= 1.009`).
+   - Replaced `0.5B` capacity starvation and multi-hop fused traces with **1-hop atomic micro-op decomposition** + **checkpointed state snapshots** + **all-layer LoRA (`r=32, alpha=64`)** on `Qwen2.5-1.5B/3B-Instruct`.
+   - **`W3-C` (`3B`, `deep_state`)** cleared all Single-Atom Gates (`d<=5: 97.2%`, `d=8: 83.3%`, `d=16: 54.2%`, `d=20: 50.0%`, `Faith=95.8%`, `CalR=0.9946`).
+2. **4-Family Unified Compounding, Root-Cause Autopsies & Native Math Distillation (Waves 4–8):**
+   - **Wave 5A–6B (`w6b_final_3b`):** Alphabetical `D0:` CSP + 1-hop `neg_chain_eval` + signed `Ex1+Ex2` ARC diffs lifted `hard_5x val` to `38.9%` (`benchmark.py = 67.5%`, `ARC-C = 76.0%`), exposing HF `<<calc>>` tag leaks on `GSM8K` (`65/67` failures) and an ARC parity-lock bug.
+   - **Wave 7 (`w7_weighted_3b`):** Stripping `<<...>>` tags + `CachedMathKL` (`kl_math_w=0.15`) + decoupled `_gen_arc_v4` lifted `hard_5x val` to `40.3%` (`arc_rule` `3×` to `16.7%`, `ARC-C = 77.0%`, `GSM8K = 72.0%` with `0` `<<calc>>` drift).
+   - **Wave 8 (`w8_algo_3b` + `w8_rebal_native_3b`):**
+     - `paradigms/wave8_atoms.py` (`_gen_algo_v5`, named 1-hop branch/mod grounding + prime moduli `5, 19`) jumped isolated `algo_trace` to **`64.7% val`** (`91.7%` on `d<=12`) and **`38.9% ood`**.
+     - `paradigms/wave8_cert.py` (`W8-Rebal-NativeMath`: `5 arc / 4 algo / 3 sym / 2 deep / 2 gsm8k_train` + `144/160` base-distilled native `gsm8k_train` CoTs + `CachedMathKL(32, kl_math_w=0.22)`) achieved **new all-time peaks**:
+       - **`hard_5x_suite val`:** **`51.4%` (`37/72`, `36.7×` over `1.4%` base)** (`deep_state 75.0%`, `algo_trace 58.8%`, `symbolic_logic 52.9%`, `arc_rule 16.7%`, `d>=8: 43.3%`).
+       - **`hard_5x_suite ood`:** **`38.9%` (`28/72`, `27.8×` over `1.4%` base)** (`symbolic_logic 64.7%`, `deep_state 45.0%`, `algo_trace 44.4%`, `d>=8: 35.0%`).
+       - **`GSM8K`:** **`78.0%` (`156/200`)** (`+12.0 pts` over `HumanMath`), **`ARC-C`:** `60.5%`, **`benchmark.py`:** `52.5%` (`val: 62.5%`), **`CalR / HOR`:** `0.9983 / 1.0037` (`PASS`).
+   - Protected hashes verified untouched throughout: `benchmark.py` (`7f38c069...`) and `diagnostics/hard_5x_suite.py` (`207801f1...`).
