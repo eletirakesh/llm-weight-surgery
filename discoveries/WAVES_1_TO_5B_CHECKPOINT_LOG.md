@@ -204,8 +204,14 @@ Source: `paradigms/wave8_cert.py` (`1,200` steps, `eff_bs=8`, rebalanced `16`-it
 
 ---
 
-## 11. Modal Artifacts & Optional Wave 9 Follow-Up
-- **Saved on `ai-model-testin-ckpts`:** `checkpoints/w8_{diag_w7_weighted,algo_3b,rebal_human_3b,rebal_native_3b}.json` and adapters `w8_{algo,rebal_human,rebal_native}_3b_adapter`.
-- **If pursuing a final `~$1.40` polish run (`~$3–4` credit left):** Dialing `W8-Rebal-NativeMath` math anchoring to an intermediate `kl_math_w=0.12–0.15` (with `16` native entries) or `1/16` native GSM8K replay should retain the `51.4% val / 38.9% ood / ~76–78% GSM8K` peak while recovering `ARC-Challenge` back to `72%–77%` and `benchmark.py` to `62%+`.
+## 11. Modal Artifacts & Active Detached Resume (`w8_05b_native`)
+- **Saved on `ai-model-testin-ckpts`:** `checkpoints/w8_{diag_w7_weighted,algo_3b,rebal_human_3b,rebal_native_3b}.json` and adapters `w8_{algo,rebal_human,rebal_native}_3b_adapter` (`w8_rebal_native_3b_adapter` also downloaded locally to `best_ckpt/w8_rebal_native_3b_adapter/lora_adapter.pt`, `.gitignore`d).
+- **Currently running detached on Modal (`ap-XBYJORkH6x0OwxAinWrpuf`):** `0.5B` scaling-comparison test (`w8_05b_native`), at `step=800/1200` as of `2026-12-17 06:24 IST` (`ce=0.0939, kl=0.0030, mkl=0.0312, skip=0`):
+  - Command: `python paradigms/wave8_cert.py --model-dir Qwen/Qwen2.5-0.5B-Instruct --math-mode native --algo-version v5 --steps 1200 --micro-bs 4 --grad-accum 2 --native-cand-limit 240 --save-adapter-dir /vol/checkpoints/w8_05b_native_adapter --output-json /vol/checkpoints/w8_05b_native.json`
+- **Next steps on the new laptop (after `git pull`):**
+  1. Check completion: `modal app list` (confirm `ap-XBYJORkH6x0OwxAinWrpuf` is `stopped`).
+  2. Download result: `modal volume get ai-model-testin-ckpts checkpoints/w8_05b_native.json cloud/dist/wave7_results/w8_05b_native.json` (and optionally `w8_05b_native_adapter`).
+  3. Compare `w8_05b_native.json` against `0.5B` Phase 2 (`1.4%–2.8%`) and `3B` `W8-Rebal-NativeMath` (`51.4% val / 38.9% ood / 78.0% GSM8K`), and append the `0.5B` scaling row to `discoveries/WAVES_1_TO_5B_CHECKPOINT_LOG.md` and `discoveries/BREAKTHROUGH_REPORT.md`.
+- **Optional `3B` polish (`~$1.40` if pursuing `ARC-C` recovery):** Dialing `W8-Rebal-NativeMath` math anchoring to `kl_math_w=0.14` (`16` native entries) should retain `~50%+ val / ~38%+ ood / ~76–78% GSM8K` while recovering `ARC-Challenge` (`60.5% → 72%–77%`) and `benchmark.py` (`52.5% → 62%+`).
 
 
