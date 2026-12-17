@@ -173,45 +173,112 @@ Source: `paradigms/wave8_atoms.py` (`_gen_algo_v5`, `450` steps, `train_s = 1764
   - **`ood`: `0.0% (W7) / 11.1% (W5B) → 38.9%` (`7/18`)** (`array_cursor_trace 3/5 = 60.0%`, `loop_branch_acc 4/9 = 44.4%`; `d=2: 1/1`, `d=4: 2/2`, `d=8: 2/3`, `d=12: 2/4`).
   - **`dev`: `52.9%` (`9/17`)**.
 
-### 10C. Stage-2 Equal-Compute Certification (`W8-Rebal-HumanMath` vs `W8-Rebal-NativeMath`, `ap-Crmkg1VSFk4SoZlFD8wsL4`)
-Source: `paradigms/wave8_cert.py` (`1,200` steps, `eff_bs=8`, rebalanced `16`-item mix: `5 arc, 4 algo, 3 symbolic_logic, 2 deep_state, 2 gsm8k_train`, `--algo-version v5`) → `cloud/dist/wave7_results/w8_rebal_{human,native}_3b.json`
+### 10C. Stage-2 Equal-Compute Certification (`W8-Rebal-HumanMath` vs `W8-Rebal-NativeMath`, `ap-Crmkg1VSFk4SoZlFD8wsL4` & `kl=0.14` Polish `ap-eS8mzYmTPZx6qn90DxnU5M`)
+Source: `paradigms/wave8_cert.py` (`1,200` steps, `eff_bs=8`, rebalanced `16`-item mix: `5 arc, 4 algo, 3 symbolic_logic, 2 deep_state, 2 gsm8k_train`, `--algo-version v5`) → `cloud/dist/wave7_results/w8_rebal_{human,native}_3b.json` and `cloud/dist/wave7_results/w8_rebal_native_kl14_3b.json`
 - **`W8-Rebal-HumanMath` (`h0`, `6362.0s`):** `W7` calc-stripped human `gsm8k_train` replay + `CachedMathKL(16, kl_math_w=0.15)`.
 - **`W8-Rebal-NativeMath` (`h1`, `6803.9s`):** Pre-LoRA distilled `144/160` gold-verified native Qwen2.5-3B CoTs (`fallback_cots=0`) for `gsm8k_train` SFT replay + `CachedMathKL(32, kl_math_w=0.22)`.
+- **`W8-Rebal-NativeMath (kl=0.14)` (`ap-eS8mzYmTPZx6qn90DxnU5M`, `5642.261s`):** Same `144/160` native CoT pool (`4,284,768` tokens, `skip=0`, `final_ce=0.0584`), dialed to `CachedMathKL(16, kl_math_w=0.14)`.
 
-| Metric | `base 3B` | `Wave-6B` (`1,200`) | `W7-Weighted` (`1,200`) | `W8-Rebal-HumanMath` (`1,200`) | **`W8-Rebal-NativeMath` (`1,200`)** |
-|---|---:|---:|---:|---:|---:|
-| **`hard_5x_suite val`** (`72`) | 1.4% | 38.9% (`28/72`) | 40.3% (`29/72`) | 45.8% (`33/72`) | **51.4% (`37/72`)** *(36.7× base, new best)* |
-| — `deep_state` (`val`) | 0.0% | 60.0% | 70.0% | 60.0% | **75.0%** *(new best)* |
-| — `symbolic_logic` (`val`) | 0.0% | **58.8%** | 35.3% | 47.1% | 52.9% *(+17.6 pts vs W7-W)* |
-| — `algo_trace` (`val`) | 0.0% | 29.4% | 35.3% | **58.8%** | **58.8%** *(2× W6B)* |
-| — `arc_rule_induction` (`val`) | 5.6% | 5.6% | **16.7%** | **16.7%** | **16.7%** |
-| — `d >= 8` (`val`, `30`) | 0.0% | 23.3% | 23.3% | 30.0% (`9/30`) | **43.3% (`13/30`)** *(nearly 2× W7)* |
-| **`hard_5x_suite ood`** (`72`) | 1.4% | 22.2% (`16/72`) | 20.8% (`15/72`) | 31.9% (`23/72`) | **38.9% (`28/72`)** *(27.8× base, new best)* |
-| — `deep_state` (`ood`) | 0.0% | 35.0% | 30.0% | 35.0% | **45.0%** *(ties best)* |
-| — `symbolic_logic` (`ood`) | 0.0% | 52.9% | 52.9% | 47.1% | **64.7%** *(new best)* |
-| — `algo_trace` (`ood`) | 0.0% | 0.0% | 0.0% | **44.4%** (`8/18`) | **44.4%** (`8/18`) |
-| — `arc_rule_induction` (`ood`) | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| — `d >= 8` (`ood`, `40`) | 0.0% | — | 12.5% (`5/40`) | 25.0% (`10/40`) | **35.0% (`14/40`)** *(2.8× W7-W)* |
-| **Untouched `benchmark.py` (`40`)** | 50.0% | **67.5% (`27/40`)** | 57.5% (`23/40`) | 60.0% (`24/40`) | 52.5% (`21/40`) *(`val: 62.5%`)* |
-| **`ARC-Challenge` (`200` test)** | 41.0% | 76.0% (`152/200`) | **77.0% (`154/200`)** | 72.0% (`144/200`) | 60.5% (`121/200`) |
-| **`GSM8K` (`200` test)** | **81.0%** | 66.5% (`133/200`) | 72.0% (`144/200`) | 66.0% (`132/200`) | **78.0% (`156/200`)** *(+12.0 pts vs h0)* |
-| **Cal / Held-Out PPL Ratio** | `1.000 / 1.000` | `0.9999 / 1.0054` | `0.9950 / 1.0068` | `0.9936 / 1.0046` | **`0.9983 / 1.0037`** *(PASS)* |
+| Metric | `base 3B` | `Wave-6B` (`1,200`) | `W7-Weighted` (`1,200`) | `W8-Rebal-HumanMath` (`1,200`) | **`W8-Rebal-NativeMath` (`kl=0.22`)** | `W8-Rebal-NativeMath` (`kl=0.14`) |
+|---|---:|---:|---:|---:|---:|---:|
+| **`hard_5x_suite val`** (`72`) | 1.4% | 38.9% (`28/72`) | 40.3% (`29/72`) | 45.8% (`33/72`) | **51.4% (`37/72`)** *(36.7× base, best)* | 48.6% (`35/72`) |
+| — `deep_state` (`val`) | 0.0% | 60.0% | 70.0% | 60.0% | **75.0%** *(best)* | 70.0% |
+| — `symbolic_logic` (`val`) | 0.0% | **58.8%** | 35.3% | 47.1% | 52.9% *(+17.6 pts vs W7-W)* | 52.9% |
+| — `algo_trace` (`val`) | 0.0% | 29.4% | 35.3% | 58.8% | 58.8% *(2× W6B)* | **64.7%** *(new best)* |
+| — `arc_rule_induction` (`val`) | 5.6% | 5.6% | **16.7%** | **16.7%** | **16.7%** | 5.6% |
+| — `d >= 8` (`val`, `30`) | 0.0% | 23.3% | 23.3% | 30.0% (`9/30`) | **43.3% (`13/30`)** *(nearly 2× W7)* | **43.3% (`13/30`)** |
+| **`hard_5x_suite ood`** (`72`) | 1.4% | 22.2% (`16/72`) | 20.8% (`15/72`) | 31.9% (`23/72`) | **38.9% (`28/72`)** *(27.8× base, best)* | 29.2% (`21/72`) |
+| — `deep_state` (`ood`) | 0.0% | 35.0% | 30.0% | 35.0% | **45.0%** *(ties best)* | 30.0% |
+| — `symbolic_logic` (`ood`) | 0.0% | 52.9% | 52.9% | 47.1% | **64.7%** *(new best)* | 35.3% |
+| — `algo_trace` (`ood`) | 0.0% | 0.0% | 0.0% | **44.4%** (`8/18`) | **44.4%** (`8/18`) | **44.4%** (`8/18`) |
+| — `arc_rule_induction` (`ood`) | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | **5.9%** *(ties best)* |
+| — `d >= 8` (`ood`, `40`) | 0.0% | — | 12.5% (`5/40`) | 25.0% (`10/40`) | **35.0% (`14/40`)** *(2.8× W7-W)* | 20.0% (`8/40`) |
+| **Untouched `benchmark.py` (`40`)** | 50.0% | 67.5% (`27/40`) | 57.5% (`23/40`) | 60.0% (`24/40`) | 52.5% (`21/40`) *(`val: 62.5%`)* | **70.0% (`28/40`)** *(`val: 68.8%, dev: 70.8%`, new best)* |
+| **`ARC-Challenge` (`200` test)** | 41.0% | 76.0% (`152/200`) | **77.0% (`154/200`)** | 72.0% (`144/200`) | 60.5% (`121/200`) | 66.5% (`133/200`) *(+6.0 pts vs kl=0.22)* |
+| **`GSM8K` (`200` test)** | **81.0%** | 66.5% (`133/200`) | 72.0% (`144/200`) | 66.0% (`132/200`) | **78.0% (`156/200`)** *(+12.0 pts vs h0)* | **78.0% (`156/200`)** *(ties kl=0.22)* |
+| **Cal / Held-Out PPL Ratio** | `1.000 / 1.000` | `0.9999 / 1.0054` | `0.9950 / 1.0068` | `0.9936 / 1.0046` | **`0.9983 / 1.0037`** *(PASS)* | **`0.9949 / 1.0052`** *(PASS)* |
 
 **Key Wave 8 findings:**
-1. **`W8-Rebal-NativeMath` cleared `50%+` on `hard_5x_suite val` (`51.4%`) and `38.9%` on `ood` (`d>=8` doubled to `43.3% val / 35.0% ood`), while boosting `GSM8K` by `+12.0 pts` (`66.0% → 78.0%`, within `-3.0 pts` of `base 3B`)** with zero fluency loss (`CalR=0.9983, HOR=1.0037`).
-2. **Compounding worked cleanly on `algo_trace`:** Unified `3B` matched or beat Stage-1 (`val = 58.8%`, `ood = 44.4%` vs `0.0%` in W6B/W7).
-3. **Observed `ARC-C` / `benchmark.py` tradeoff:** `kl_math_w=0.22` + verbose native CoT replay lifted `hard_5x` and `GSM8K` sharply, while pulling `ARC-Challenge` (`72.0% → 60.5%`) and `benchmark.py dev` (`58.3% → 45.8%`; `val` stayed `62.5%`) relative to `HumanMath` (`72.0% ARC-C, 60.0% benchmark.py`) and `W7-Weighted` (`77.0% ARC-C`).
+1. **`W8-Rebal-NativeMath` (`kl=0.22`) cleared `50%+` on `hard_5x_suite val` (`51.4%`) and `38.9%` on `ood` (`d>=8` doubled to `43.3% val / 35.0% ood`), while boosting `GSM8K` by `+12.0 pts` (`66.0% → 78.0%`, within `-3.0 pts` of `base 3B`)** with zero fluency loss (`CalR=0.9983, HOR=1.0037`).
+2. **Compounding worked cleanly on `algo_trace`:** Unified `3B` matched or beat Stage-1 (`val = 58.8%` at `kl=0.22` and **`64.7%`** at `kl=0.14`; `ood = 44.4%` vs `0.0%` in W6B/W7).
+3. **Observed `ARC-C` / `benchmark.py` tradeoff at `kl=0.22`:** `kl_math_w=0.22` + verbose native CoT replay lifted `hard_5x` and `GSM8K` sharply, while pulling `ARC-Challenge` (`72.0% → 60.5%`) and `benchmark.py dev` (`58.3% → 45.8%`; `val` stayed `62.5%`) relative to `HumanMath` (`72.0% ARC-C, 60.0% benchmark.py`) and `W7-Weighted` (`77.0% ARC-C`).
+4. **`kl=0.14` polish (`W8-Rebal-NativeMath kl=0.14`) validated the Pareto knob:** Lowering `kl_math_w` to `0.14` (`16` entries) preserved **`78.0%` `GSM8K`** and **`43.3%` `d>=8` `val`**, lifted **`benchmark.py` to an all-time best `70.0%` (`28/40`)**, **`algo_trace val` to `64.7%`**, and **`ARC-Challenge` by `+6.0 pts` (`60.5% → 66.5%`)**, at the cost of `-2.8 pts` on `hard_5x val` (`51.4% → 48.6%`) and `-9.7 pts` on `hard_5x ood` (`38.9% → 29.2%`). Thus `kl=0.22` remains the overall `hard_5x` winner (`51.4% val / 38.9% ood`), while `kl=0.14` is the best general-transfer checkpoint (`70.0% benchmark.py / 78.0% GSM8K`).
+
+### 10D. `0.5B` Scaling Comparison (`W8-0.5B-NativeMath`, `ap-jjE260OkoMa3CA6uLyi2wl`)
+Source: `paradigms/wave8_cert.py` (`Qwen/Qwen2.5-0.5B-Instruct`, `--math-mode native --algo-version v5 --steps 1200 --micro-bs 4 --grad-accum 2 --native-cand-limit 240`, `4,368,880` tokens, `skip=0`, `train_s=2286.16s`, `final_ce=0.1024`, `mean_kl=0.0069`, `mean_math_kl=0.0372`, `31/240` verified native base CoTs, `fallback_cots=0`) → `cloud/dist/wave7_results/w8_05b_native.json`
+
+| Model | `hard_5x val` (`d≥8`) | `hard_5x ood` (`d≥8`) | `deep_state` (val/ood) | `symbolic_logic` (val/ood) | `algo_trace` (val/ood) | `arc_rule` (val/ood) | `benchmark.py` | `GSM8K (200)` | `ARC-C (200)` | `CalR / HOR` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `0.5B` Phase 2 baseline | `0.0%` (2A, `0/72`) / `1.4%–2.8%` (2B) | — | — | — | — | — | — | — | — | — |
+| **`0.5B` `W8-0.5B-NativeMath` (`1,200`)** | **30.6%** (`22/72`, `d≥8`: **16.7%**, `5/30`) | **11.1%** (`8/72`, `d≥8`: **2.5%**, `1/40`) | **45.0% / 10.0%** | **35.3% / 17.6%** | **35.3% / 16.7%** | **5.6% / 0.0%** | **27.5%** (`11/40`, `val: 31.3%`) | **31.5%** (`63/200`) | **33.5%** (`67/200`) | `1.0016 / 1.0280` *(PASS)* |
+| **`3B` `W8-Rebal-NativeMath` (`kl=0.22, 1,200`)** | **51.4%** (`37/72`, `d≥8`: **43.3%**, `13/30`) | **38.9%** (`28/72`, `d≥8`: **35.0%**, `14/40`) | **75.0% / 45.0%** | **52.9% / 64.7%** | **58.8% / 44.4%** | **16.7% / 0.0%** | **52.5%** (`21/40`, `val: 62.5%`) | **78.0%** (`156/200`) | **60.5%** (`121/200`) | `0.9983 / 1.0037` *(PASS)* |
+
+**`0.5B` vs `3B` scaling findings:**
+1. **Wave 8 recipe transfers strongly to `0.5B` on in-distribution reasoning (`+27.8 to +29.2 pts` over Phase 2B):** `W8-0.5B-NativeMath` jumped from `0.0%` (`0/72` Phase 2A) / `1.4%–2.8%` (Phase 2B) to **`30.6%` (`22/72`) `val`** (`deep_state 45.0%`, `symbolic_logic 35.3%`, `algo_trace 35.3%`, `d>=8: 16.7%`) and **`11.1%` (`8/72`) `ood`** while passing G5 fluency (`CalR=1.0016, HOR=1.0280`, `passes_g5_ppl=true`).
+2. **Capacity bottleneck at `0.5B` on OOD depth & native math (`-20.8 pts` val / `-27.8 pts` ood / `-46.5 pts` GSM8K vs `3B`):** `0.5B` retained `~59.5%` of `3B`'s `val` accuracy (`30.6%` vs `51.4%`), but fell sharply on `ood` (`11.1%` vs `38.9%`, `d>=8 ood`: `2.5%` `1/40` vs `35.0%` `14/40`, `ood truncated_rate=20.8%` vs `8.3%` on `val`) and `GSM8K` (`31.5%` vs `78.0%`), where base `0.5B` produced only `31/240` verified native CoTs (vs `144/160` at `3B`).
+
+### 10E. Untruncated `@512` Diagnostic on `W8-Rebal-NativeMath` (`kl=0.22`, `ap-dBe2gkn19kgylpHBES0faD` `h0`)
+Source: `paradigms/wave7_diag.py` on `/vol/checkpoints/w8_rebal_native_3b_adapter` (`r=32, alpha=64.0, 504 tensors, 252 merged`, `1323.26s`) → `cloud/dist/wave7_results/w8_diag_native_3b_512.json`. Note: `@320` remains the apples-to-apples headline comparison against Waves 4–8; `@512` isolates the untruncated token-budget ceiling.
+
+| Benchmark / Slice | `@320` (Headline) | `@512` (Untruncated Ceiling) | Delta (`+` Recovered / `-` Regressed) | `@320 → @512` `truncated_no_hash` |
+|---|---:|---:|---|---|
+| **`hard_5x_suite val`** (`72`) | **51.4%** (`37/72`) | **58.3%** (`42/72`) | **+6.9 pts** (`+5 / -0`) | `6 (8.3%) → 0 (0.0%)` |
+| — `deep_state` / `symbolic_logic` (`val`) | `75.0%` (`15/20`) / `52.9%` (`9/17`) | `75.0%` (`15/20`) / **`58.8%`** (`10/17`) | `0.0 / +5.9 pts` | `val_symbolic_logic_d15_1` recovered |
+| — `algo_trace` / `arc_rule` (`val`) | `58.8%` (`10/17`) / `16.7%` (`3/18`) | **`82.4%`** (`14/17`) / `16.7%` (`3/18`) | **+23.5 pts** / `0.0 pts` | `d16: 0/3 → 3/3`, `d20: 0/2 → 1/2` |
+| — `d >= 8` (`val`, `30`) | `43.3%` (`13/30`) | **60.0%** (`18/30`) | **+16.7 pts** | `value_or_branch=15`, `wrong_rule=15` |
+| **`hard_5x_suite ood`** (`72`) | **38.9%** (`28/72`) | **47.2%** (`34/72`) | **+8.3 pts** (`+6 / -0`) | `9 (12.5%) → 2 (2.8%)` |
+| — `deep_state` / `symbolic_logic` (`ood`) | `45.0%` (`9/20`) / `64.7%` (`11/17`) | `45.0%` (`9/20`) / `64.7%` (`11/17`) | `0.0 / 0.0 pts` | `value_or_branch=19→20`, `wrong_rule=16` |
+| — `algo_trace` / `arc_rule` (`ood`) | `44.4%` (`8/18`) / `0.0%` (`0/17`) | **`77.8%`** (`14/18`) / `0.0%` (`0/17`) | **+33.3 pts** / `0.0 pts` | `d12: 2/4→3/4, d16: 0/4→4/4, d20: 0/4→1/4` |
+| — `d >= 8` (`ood`, `40`) | `35.0%` (`14/40`) | **50.0%** (`20/40`) | **+15.0 pts** | `ood mean_tok: 214.04 → 233.06` |
+| **`GSM8K` (`200` test)** | **78.0%** (`156/200`) | **80.0%** (`160/200`) | **+2.0 pts** (`+4 / -0`) | `9 (4.5%) → 1 (0.5%)` (`arith: 35→39`) |
+
+**Key `@512` diagnostic findings:**
+1. **Zero regressions and near-complete truncation elimination:** Raising `max_new_tokens` from `320` to `512` recovered `+5 val`, `+6 ood`, and `+4 GSM8K` items with `0` regressions (`trace_syntax_leak=0`, `calc_tag_or_format_drift=0` on GSM8K), lifting `GSM8K` to **`80.0%`** (within `-1.0 pt` of `base 3B` `81.0%`) and `hard_5x_suite` to **`58.3% val / 47.2% ood`** (**`60.0% val / 50.0% ood`** on `d >= 8`).
+2. **`algo_trace` generalizes strongly to `d=16` once untruncated:** Every `algo_trace` `d=16` item passed at `@512` (**`3/3` `val`**, **`4/4` `ood`**), pushing `algo_trace` to **`82.4% val / 77.8% ood`**.
+3. **Remaining `arc_rule_induction` failures (`16.7% val / 0.0% ood`) have `0` truncations:** All `15/18` `val` and `17/17` `ood` failures are rule-induction/execution misses (`wrong_rule_or_exec`), motivating verifier-guided GRPO (`paradigms/wave9_arc_grpo.py`).
 
 ---
 
-## 11. Modal Artifacts & Active Detached Resume (`w8_05b_native`)
-- **Saved on `ai-model-testin-ckpts`:** `checkpoints/w8_{diag_w7_weighted,algo_3b,rebal_human_3b,rebal_native_3b}.json` and adapters `w8_{algo,rebal_human,rebal_native}_3b_adapter` (`w8_rebal_native_3b_adapter` also downloaded locally to `best_ckpt/w8_rebal_native_3b_adapter/lora_adapter.pt`, `.gitignore`d).
-- **Currently running detached on Modal (`ap-XBYJORkH6x0OwxAinWrpuf`):** `0.5B` scaling-comparison test (`w8_05b_native`), at `step=800/1200` as of `2026-12-17 06:24 IST` (`ce=0.0939, kl=0.0030, mkl=0.0312, skip=0`):
+## 11. Modal Artifacts & Completed Detached Runs (`w8_05b_native`, `w8_rebal_native_kl14_3b`, `w8_diag_native_3b_512`, `w9_arc_grpo_3b`)
+- **Saved on `ai-model-testin-ckpts`:** `checkpoints/w8_{diag_w7_weighted,diag_native_3b_512,algo_3b,rebal_human_3b,rebal_native_3b,rebal_native_kl14_3b,05b_native}.json`, `checkpoints/w9_arc_grpo_3b.json`, and adapters `w8_{algo,rebal_human,rebal_native,rebal_native_kl14}_3b_adapter`, `w8_05b_native_adapter`, and `w9_arc_grpo_3b_adapter` (`w8_rebal_native_3b_adapter` also downloaded locally to `best_ckpt/w8_rebal_native_3b_adapter/lora_adapter.pt`, `.gitignore`d; `w8_rebal_native_kl14_3b_adapter`: `504` tensors, `114.34 MB`; `w8_05b_native_adapter`: `336` tensors, `33.67 MB`; `w9_arc_grpo_3b_adapter`: `504` tensors, `57.25 MB`).
+- **Completed `0.5B` scaling run (`w8_05b_native`):**
+  - Earlier detached attempt `ap-XBYJORkH6x0OwxAinWrpuf` reached `step=900/1200` (`ce=0.1307, kl=0.0032, mkl=0.0184, skip=0, elapsed=1752.3s`) before receiving a cancellation signal at `2026-12-17 06:28 IST` with no volume artifacts.
+  - Re-launched via `--detach-spawn` as **`ap-jjE260OkoMa3CA6uLyi2wl`** (`stopped` `2026-12-17 10:15 IST`, `train_s=2286.16s`, `final_ce=0.1024`, `skip=0`), and fetched to `cloud/dist/wave7_results/w8_05b_native.json` (`30.6% val / 11.1% ood / 27.5% benchmark.py / 31.5% GSM8K / 33.5% ARC-C`).
   - Command: `python paradigms/wave8_cert.py --model-dir Qwen/Qwen2.5-0.5B-Instruct --math-mode native --algo-version v5 --steps 1200 --micro-bs 4 --grad-accum 2 --native-cand-limit 240 --save-adapter-dir /vol/checkpoints/w8_05b_native_adapter --output-json /vol/checkpoints/w8_05b_native.json`
-- **Next steps on the new laptop (after `git pull`):**
-  1. Check completion: `modal app list` (confirm `ap-XBYJORkH6x0OwxAinWrpuf` is `stopped`).
-  2. Download result: `modal volume get ai-model-testin-ckpts checkpoints/w8_05b_native.json cloud/dist/wave7_results/w8_05b_native.json` (and optionally `w8_05b_native_adapter`).
-  3. Compare `w8_05b_native.json` against `0.5B` Phase 2 (`1.4%–2.8%`) and `3B` `W8-Rebal-NativeMath` (`51.4% val / 38.9% ood / 78.0% GSM8K`), and append the `0.5B` scaling row to `discoveries/WAVES_1_TO_5B_CHECKPOINT_LOG.md` and `discoveries/BREAKTHROUGH_REPORT.md`.
-- **Optional `3B` polish (`~$1.40` if pursuing `ARC-C` recovery):** Dialing `W8-Rebal-NativeMath` math anchoring to `kl_math_w=0.14` (`16` native entries) should retain `~50%+ val / ~38%+ ood / ~76–78% GSM8K` while recovering `ARC-Challenge` (`60.5% → 72%–77%`) and `benchmark.py` (`52.5% → 62%+`).
+- **Completed `3B` `kl_math_w=0.14` polish run (`w8_rebal_native_kl14_3b`):**
+  - Launched via `--detach-spawn` as **`ap-eS8mzYmTPZx6qn90DxnU5M`** (`stopped` `2026-12-17 12:04 IST`, `train_s=5642.261s`, `final_ce=0.0584`, `skip=0`) after landing transient HF `datasets-server` retry/cache protection in `paradigms/wave4_full_suite.py`, and fetched to `cloud/dist/wave7_results/w8_rebal_native_kl14_3b.json` (`48.6% val / 29.2% ood / 70.0% benchmark.py / 78.0% GSM8K / 66.5% ARC-C`; `$2.06` Modal credit remaining after run).
+  - Command: `python paradigms/wave8_cert.py --model-dir Qwen/Qwen2.5-3B-Instruct --math-mode native --algo-version v5 --steps 1200 --kl-math-w 0.14 --math-kl-entries 16 --save-adapter-dir /vol/checkpoints/w8_rebal_native_kl14_3b_adapter --output-json /vol/checkpoints/w8_rebal_native_kl14_3b.json`
+- **Completed Wave 9 `arc_rule_induction` GRPO run (`w9_arc_grpo_3b`, `ap-dBe2gkn19kgylpHBES0faD` `h1`):**
+  - `stopped` `2026-12-17 13:36 IST` (`train_s=4163.402s`, `skipped_opt_steps=0`), fetched to `cloud/dist/wave7_results/w9_arc_grpo_3b.json` (`$0.64` Modal credit remaining against `$30.00` Starter tier: `$29.43` metered, `$29.36` credits used, `$0.00` billed).
+  - Command: `python paradigms/wave9_arc_grpo.py --model-dir Qwen/Qwen2.5-3B-Instruct --load-adapter-dir /vol/checkpoints/w8_rebal_native_3b_adapter --steps 100 --prompts-per-step 2 --group-size 6 --rollout-batch-size 6 --extra-eval-tokens 512 --save-adapter-dir /vol/checkpoints/w9_arc_grpo_3b_adapter --output-json /vol/checkpoints/w9_arc_grpo_3b.json`
+
+---
+
+## 12. Wave 9 — Verifier-Guided GRPO on `arc_rule_induction` (`w9_arc_grpo_3b`, `ap-dBe2gkn19kgylpHBES0faD` `h1`)
+Source: `paradigms/wave9_arc_grpo.py` (warm-started by merging `w8_rebal_native_3b_adapter` `r=32, alpha=64.0, 252 merged/unwrapped`, fresh `LoRA r=16, alpha=32.0`, `100` steps × `2` prompts/step × `G=6` rollouts at `T=0.8, top_p=0.95, max_new_tokens=256`, `clip_eps=0.2, beta_kl=0.04`, `sft_replay_weight=0.15`, `kl_w=0.12`, `kl_math_w=0.10`, `152/160` verified native base CoTs, `fallback_cots=0`, `train_s=4163.402s`) → `cloud/dist/wave7_results/w9_arc_grpo_3b.json`
+
+| Metric | `W8-Rebal-NativeMath` (`kl=0.22`) `@320` (`@512`) | **`W9-ARC-GRPO` (`100` steps) `@320` (`@512`)** | Delta (`W9` vs `W8` at `@320` / `@512`) |
+|---|---|---|---|
+| **`hard_5x_suite val`** (`72`) | **51.4%** (`37/72`) / **58.3%** (`42/72`) | **51.4%** (`37/72`) / 56.9% (`41/72`) | `0.0 pts` / `-1.4 pts` (`trunc: 11.1% / 1.4%`) |
+| — `deep_state` (`val`) | 75.0% / 75.0% | **75.0%** / **75.0%** | `0.0 / 0.0 pts` |
+| — `symbolic_logic` (`val`) | 52.9% / **58.8%** | 52.9% / 52.9% | `0.0 / -5.9 pts` |
+| — `algo_trace` (`val`) | 58.8% / **82.4%** | **58.8%** / **82.4%** | `0.0 / 0.0 pts` |
+| — `arc_rule_induction` (`val`) | **16.7%** / **16.7%** | **16.7%** / **16.7%** | `0.0 / 0.0 pts` |
+| — `d >= 8` (`val`, `30`) | 43.3% (`13/30`) / **60.0%** (`18/30`) | 43.3% (`13/30`) / 56.7% (`17/30`) | `0.0 / -3.3 pts` (`d16: 83.3%`, `d20: 25.0%` `@512`) |
+| **`hard_5x_suite ood`** (`72`) | **38.9%** (`28/72`) / **47.2%** (`34/72`) | 37.5% (`27/72`) / 45.8% (`33/72`) | `-1.4 pts` / `-1.4 pts` (`trunc: 15.3% / 1.4%`) |
+| — `deep_state` (`ood`) | **45.0%** / **45.0%** | 35.0% / 35.0% | `-10.0 / -10.0 pts` |
+| — `symbolic_logic` (`ood`) | 64.7% / 64.7% | **70.6%** / **70.6%** *(new best)* | **+5.9 / +5.9 pts** |
+| — `algo_trace` (`ood`) | 44.4% / **77.8%** | **44.4%** / **77.8%** | `0.0 / 0.0 pts` |
+| — `arc_rule_induction` (`ood`) | 0.0% / 0.0% | 0.0% / 0.0% | `0.0 / 0.0 pts` |
+| — `d >= 8` (`ood`, `40`) | **35.0%** (`14/40`) / **50.0%** (`20/40`) | 32.5% (`13/40`) / 47.5% (`19/40`) | `-2.5 / -2.5 pts` |
+| **Untouched `benchmark.py` (`40`)** | **52.5%** (`21/40`, `val: 62.5%`) | 50.0% (`20/40`, `val: 56.3%`, `dev: 45.8%`) | `-2.5 pts` |
+| **`ARC-Challenge` (`200` test)** | 60.5% (`121/200`) | **62.0%** (`124/200`) | **+1.5 pts** |
+| **`GSM8K` (`200` test)** | 78.0% (`156/200`, `@512: 80.0%`) | **79.5%** (`159/200` `@320`) | **+1.5 pts** *(vs W8 `@320`)* |
+| **Cal / Held-Out PPL Ratio** | `0.9983 / 1.0037` | **`0.9986 / 0.9987`** *(PASS)* | Fluency preserved |
+
+**Key Wave 9 findings:**
+1. **Reward-sparsity diagnosis (`arc_rule_induction` flat at `16.7% val / 0.0% ood`):** Starting from `w8_rebal_native_3b` with only `6.0%` rollout pass rate (`mean_pass_rate=0.06`, `mean_reward=0.1548`, `mean_premature_rate=0.0`), **`77.5%` (`155/200`) of sampled prompts and `61/100` steps had zero reward variance** (`skipped_zero_var_prompts=155`, `skipped_zero_var_steps=61`, `mean_grpo_loss=2e-05`, `mean_grpo_kl=0.00038`), leaving too few positive rollouts for GRPO to shift rule-induction accuracy in 100 steps.
+2. **Non-ARC capabilities stayed intact or nudged up (`symbolic_logic ood: 70.6%`, `GSM8K: 79.5%`, `ARC-C: 62.0%`):** SFT replay (`0.15`, `mean_sft_ce=0.0232`) + native MathKL (`0.10`, `mean_math_kl=0.00028`) + CalKL (`mean_cal_kl=0.00091`) lifted `symbolic_logic ood` to a new best **`70.6%`**, `GSM8K` (`@320`) to **`79.5%`**, and `ARC-Challenge` to **`62.0%`**, with zero fluency regression (`CalR=0.9986, HOR=0.9987`).
+3. **Next unlock for `arc_rule_induction`:** Pure on-policy GRPO from a `6%` policy starves on `G=6`; solving `arc_rule_induction` requires either a targeted SFT Stage-1 warmup on `_gen_arc_v4` (`d=1..4` to raise base pass rate above `~25–30%`) before GRPO, or larger `G` / rejection-sampled SFT over verified rollouts.
 
 

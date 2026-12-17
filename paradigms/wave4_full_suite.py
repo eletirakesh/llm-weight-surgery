@@ -21,13 +21,18 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
+import http.client
 import itertools
 import json
 import math
+import os
 import random
 import re
 import sys
+import tempfile
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any, Callable, Sequence
@@ -548,22 +553,140 @@ def eval_untouched_benchmark_py(
     return out
 
 
+_HF_RETRYABLE_HTTP_CODES = frozenset({429, 500, 502, 503, 504})
+_HF_MAX_ATTEMPTS = 6
+_HF_BASE_BACKOFF_S = 2.0
+
+
+def _hf_cache_path(dataset: str, config: str, split: str) -> Path | None:
+    """Return the cache file path under HF_HOME when HF_HOME is set and exists."""
+    hf_home_raw = os.environ.get("HF_HOME", "").strip()
+    if not hf_home_raw:
+        return None
+    hf_home = Path(hf_home_raw)
+    if not hf_home.is_dir():
+        return None
+    raw_key = f"{dataset}__{config}__{split}"
+    safe_prefix = re.sub(r"[^A-Za-z0-9_.-]+", "_", raw_key).strip("_")[:80]
+    digest = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()[:12]
+    return hf_home / "datasets_server_cache" / f"{safe_prefix}_{digest}.json"
+
+
+def _read_hf_cache(cache_path: Path) -> tuple[list[dict[str, Any]], bool] | None:
+    """Read cached rows and completeness flag if cache_path is valid."""
+    try:
+        if not cache_path.is_file():
+            return None
+        payload = json.loads(cache_path.read_text(encoding="utf-8"))
+        if isinstance(payload, list):
+            return payload, False
+        if isinstance(payload, dict) and isinstance(payload.get("rows"), list):
+            return payload["rows"], bool(payload.get("complete", False))
+    except (OSError, ValueError, TypeError):
+        return None
+    return None
+
+
+def _write_hf_cache(cache_path: Path, rows: list[dict[str, Any]], complete: bool) -> None:
+    """Atomically write fetched rows under HF_HOME without clobbering larger caches."""
+    existing = _read_hf_cache(cache_path)
+    if existing is not None:
+        existing_rows, existing_complete = existing
+        if len(existing_rows) > len(rows) or (len(existing_rows) == len(rows) and existing_complete and not complete):
+            return
+    tmp_path: Path | None = None
+    try:
+        cache_dir = cache_path.parent
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=cache_dir,
+            prefix=f"{cache_path.stem}.",
+            suffix=".tmp",
+            delete=False,
+        ) as tmp_file:
+            tmp_path = Path(tmp_file.name)
+            json.dump({"rows": rows, "complete": complete}, tmp_file)
+            tmp_file.flush()
+            os.fsync(tmp_file.fileno())
+        os.replace(tmp_path, cache_path)
+        tmp_path = None
+    except OSError:
+        pass
+    finally:
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
+def _fetch_hf_page(url: str) -> dict[str, Any]:
+    """Fetch a single datasets-server JSON page with exponential backoff on transient failures."""
+    last_exc: Exception | None = None
+    for attempt in range(_HF_MAX_ATTEMPTS):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "AIModelTestin-PhDLab/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            try:
+                exc.close()
+            except Exception:
+                pass
+            if exc.code not in _HF_RETRYABLE_HTTP_CODES or attempt + 1 >= _HF_MAX_ATTEMPTS:
+                raise
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            OSError,
+            http.client.HTTPException,
+            json.JSONDecodeError,
+        ) as exc:
+            last_exc = exc
+            if attempt + 1 >= _HF_MAX_ATTEMPTS:
+                raise
+        delay = _HF_BASE_BACKOFF_S * (2 ** attempt) + random.uniform(0.0, 1.0)
+        time.sleep(delay)
+    assert last_exc is not None
+    raise last_exc
+
+
 def _fetch_hf_rows(dataset: str, config: str, split: str, limit: int = 200) -> list[dict[str, Any]]:
+    """Fetch up to `limit` rows from HF datasets-server with retries and optional HF_HOME caching."""
+    if limit <= 0:
+        return []
+
+    cache_path = _hf_cache_path(dataset, config, split)
+    if cache_path is not None:
+        cached = _read_hf_cache(cache_path)
+        if cached is not None:
+            cached_rows, cached_complete = cached
+            if len(cached_rows) >= limit or cached_complete:
+                return cached_rows[:limit]
+
     rows: list[dict[str, Any]] = []
     offset = 0
+    complete = False
     while len(rows) < limit:
         length = min(100, limit - len(rows))
         url = f"https://datasets-server.huggingface.co/rows?dataset={dataset}&config={config}&split={split}&offset={offset}&length={length}"
-        req = urllib.request.Request(url, headers={"User-Agent": "AIModelTestin-PhDLab/1.0"})
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        data = _fetch_hf_page(url)
         batch = [r["row"] for r in data.get("rows", [])]
         if not batch:
+            complete = True
             break
         rows.extend(batch)
         offset += len(batch)
         if len(batch) < length:
+            complete = True
             break
+
+    if cache_path is not None and rows:
+        _write_hf_cache(cache_path, rows, complete)
+
     return rows[:limit]
 
 
